@@ -10,4 +10,5 @@ const FIG_IMG = {
 /* Seamless motion loops (MP4, made with Krea from the start and end image above, see bilder-ki/).
    Used where a figure is animated (detail view, player); lists keep the still image. */
 const FIG_VID = {
+  crunch: 'vid/crunch.mp4'
 };
