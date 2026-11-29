@@ -1,0 +1,10 @@
+# Only the app itself is published. Project notes, research, AI image pipeline and archive stay local.
+/*
+!/.gitignore
+!/index.html
+!/manifest.webmanifest
+!/icon.svg
+!/README.md
+!/css/
+!/js/
+!/img/
