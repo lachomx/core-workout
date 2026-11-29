@@ -7,7 +7,7 @@ const FIG_IMG = {
   side_plank: ['img/side_plank.webp']
 };
 
-/* Seamless motion loops (MP4, made with Krea from the start and end image above, see bilder-ki/).
+/* Seamless motion loops (animated WebP from the Krea MP4 – plays on iPhone even in Low Power Mode; MP4 also supported) made with Krea from the start and end image above, see bilder-ki/).
    Used where a figure is animated (detail view, player); lists keep the still image. */
 const FIG_VID = {
   crunch: 'vid/crunch.mp4'

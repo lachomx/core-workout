@@ -229,6 +229,12 @@ function setFigPose(refs, q) {
    and back (start → … → end → … → start). Static: start frame for frame 0, else the end frame. */
 function figureIMG(ex, id, files, opts) {
   const vid = opts.anim && !opts.noVideo && typeof FIG_VID !== 'undefined' && FIG_VID[id.split(':')[0]];
+  if (vid && /\.webp$/.test(vid)) {
+    // animated WebP: plays like an image, so iOS autoplay rules / Low Power Mode cannot block it.
+    // While the workout is paused the still start image underneath shows instead.
+    return `<div class="fig-img${ex.side === 'R' ? ' mirror' : ''}" aria-hidden="true">
+      <img src="${files[0]}" alt="" decoding="async"><img class="fig-anim" src="${vid}" alt="" decoding="async"></div>`;
+  }
   if (vid) {
     return `<div class="fig-img${ex.side === 'R' ? ' mirror' : ''}" aria-hidden="true">
       <video src="${vid}" poster="${files[0]}" muted loop playsinline autoplay preload="auto" data-animvid="${id}"></video></div>`;

@@ -486,6 +486,7 @@ const SHEETS = {
           ${toggle('voice', t('voice'))}
           ${toggle('vibrate', t('vibrate'))}
         </div>
+        <p class="muted app-version">Version ${esc(window.APP_VERSION || '–')}</p>
       </div>
       <div class="sheet-foot"><button class="primary block" data-act="close">${t('close')}</button></div>`;
   },

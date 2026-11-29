@@ -368,3 +368,5 @@ body.reordering, body.reordering * { cursor: grabbing !important; }
 /* lying figures are wide: zoom a little in square thumbnails so they are not tiny */
 .thumb .fig-img img { transform: scale(1.35); }
 .thumb .fig-img.mirror img { transform: scale(-1.35, 1.35); }
+.is-paused .fig-img .fig-anim { visibility: hidden; }
+.app-version { text-align: center; margin: 18px 0 0; font-size: 12px; }
