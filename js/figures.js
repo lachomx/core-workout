@@ -228,10 +228,10 @@ function setFigPose(refs, q) {
 /* photo version: 1–4 stacked frames (start … end). Animated: Anim cross-fades them in order
    and back (start → … → end → … → start). Static: start frame for frame 0, else the end frame. */
 function figureIMG(ex, id, files, opts) {
-  const vid = opts.anim && typeof FIG_VID !== 'undefined' && FIG_VID[id.split(':')[0]];
+  const vid = opts.anim && !opts.noVideo && typeof FIG_VID !== 'undefined' && FIG_VID[id.split(':')[0]];
   if (vid) {
     return `<div class="fig-img${ex.side === 'R' ? ' mirror' : ''}" aria-hidden="true">
-      <video src="${vid}" poster="${files[0]}" muted loop playsinline autoplay preload="auto" data-animvid></video></div>`;
+      <video src="${vid}" poster="${files[0]}" muted loop playsinline autoplay preload="auto" data-animvid="${id}"></video></div>`;
   }
   const anim = opts.anim && files.length > 1;
   const show = anim ? 0 : (opts.frame != null && opts.frame < files.length - 1 ? 0 : files.length - 1);
@@ -273,7 +273,16 @@ const Anim = {
       if (v._anim) return;
       v._anim = { svg: v, video: v };
       this.list.push(v._anim);
-      const p = v.play(); if (p && p.catch) p.catch(() => { });
+      // iPhone in Low Power Mode (or a failed load) blocks video: fall back to the image cross-fade
+      const fallback = () => {
+        const box = v.parentElement, ex = exById(v.dataset.animvid);
+        if (!box || !box.isConnected || !ex || box._fellBack) return;
+        box._fellBack = true;
+        box.outerHTML = figureIMG(ex, v.dataset.animvid, FIG_IMG[v.dataset.animvid.split(':')[0]], { anim: true, noVideo: true });
+        Anim.scan(document);
+      };
+      v.addEventListener('error', fallback);
+      const p = v.play(); if (p && p.catch) p.catch(err => { if (err && err.name === 'NotAllowedError') fallback(); });
     });
     (root || document).querySelectorAll('.fig-img[data-animimg]').forEach(el => {
       if (el._anim) return;
