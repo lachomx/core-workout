@@ -27,7 +27,6 @@ window.Player = (function () {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === 'suspended') actx.resume();
     } catch (e) { actx = null; }
-    try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { }
   }
   /* original soft sine beeps, just louder (peak 0.9 instead of 0.35) */
   const BEEPS = { tick: [880, 0.12], go: [1046, 0.32], rest: [660, 0.32], done: [1318, 0.5] };
@@ -45,15 +44,42 @@ window.Player = (function () {
       o.start(); o.stop(actx.currentTime + dur + 0.02);
     } catch (e) { }
   }
-  function speak(text) {
-    if (!S.settings.voice || !window.speechSynthesis) return;
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = I18N.lang === 'ko' ? 'ko-KR' : 'de-DE';
-      u.rate = 1.02;
-      speechSynthesis.speak(u);
-    } catch (e) { }
+  /* Voice: pre-recorded clips (voice/<lang>/<key>.m4a, made by stimme/stimmen.sh) played through Web Audio.
+     iOS speechSynthesis stops Spotify; Web Audio in an "ambient" session mixes with it, so music keeps playing. */
+  const clips = {};
+  let voiceSrc = [];
+  function clip(key) {
+    const url = 'voice/' + I18N.lang + '/' + key + '.m4a?v=' + (window.APP_VERSION || '');
+    if (!clips[url]) clips[url] = fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+      .then(b => new Promise((ok, no) => actx.decodeAudioData(b, ok, no))).catch(() => null);
+    return clips[url];
+  }
+  function nameKeys(id) {
+    const e = exById(id); if (!e) return [];
+    return e.side ? [e.id, e.side === 'L' ? 'left' : 'right'] : [e.id];
+  }
+  function preloadVoice() {
+    if (!actx || !S.settings.voice) return;
+    ['ready', 'go', 'restnext', 'done', 'c1', 'c2', 'c3', 'left', 'right'].forEach(clip);
+    items().forEach(it => nameKeys(it.id).forEach(clip));
+  }
+  function stopVoice() { voiceSrc.forEach(x => { try { x.stop(); } catch (e) { } }); voiceSrc = []; }
+  async function say(keys) {
+    if (!S.settings.voice || !actx) return;
+    stopVoice();
+    const mine = voiceSrc = [];
+    const bufs = await Promise.all(keys.map(clip));
+    if (voiceSrc !== mine) return;              // a newer announcement started meanwhile
+    if (actx.state === 'suspended') actx.resume();
+    let at = actx.currentTime + 0.02;
+    bufs.forEach(b => {
+      if (!b) return;
+      const src = actx.createBufferSource(), g = actx.createGain();
+      src.buffer = b; g.gain.value = 1.4;
+      src.connect(g).connect(actx.destination);
+      src.start(at); at += b.duration + 0.12;
+      mine.push(src);
+    });
   }
   function buzz(p) { if (S.settings.vibrate && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { } }
   async function requestWake() {
@@ -81,6 +107,7 @@ window.Player = (function () {
     stopTimer();
     st = { phases: buildPhases(), idx: 0, paused: false, elapsed: 0, done: 0, lastNow: Date.now(), finished: false, lastSec: null };
     document.body.classList.add('in-player');
+    preloadVoice();
     enter(0);
     requestWake();
     timer = setInterval(tick, 200);
@@ -93,9 +120,9 @@ window.Player = (function () {
     st.lastSec = null;
     render();
     const name = exName(items()[ph.i].id);
-    if (ph.k === 'prep') speak(t('sayReady', { n: name }));
-    if (ph.k === 'work') { speak(t('sayGo', { n: name })); buzz(120); }
-    if (ph.k === 'rest') { speak(t('sayRest') + ' ' + t('sayNext', { n: name })); buzz([60, 60, 60]); }
+    if (ph.k === 'prep') say(['ready', ...nameKeys(items()[ph.i].id)]);
+    if (ph.k === 'work') { say(['go', ...nameKeys(items()[ph.i].id)]); buzz(120); }
+    if (ph.k === 'rest') { say(['restnext', ...nameKeys(items()[ph.i].id)]); buzz([60, 60, 60]); }
   }
 
   function advance(countDone) {
@@ -137,7 +164,7 @@ window.Player = (function () {
       if (sec <= 3 && sec >= 1 && remMs > 0) {
         beep('tick'); buzz(40);
         // spoken "3, 2, 1" before the next exercise starts (end of rest / get-ready)
-        if (ph.k !== 'work') speak(t('cnt' + sec));
+        if (ph.k !== 'work') say(['c' + sec]);
       }
     }
   }
@@ -149,7 +176,7 @@ window.Player = (function () {
   function finish() {
     st.finished = true;
     stopTimer();
-    speak(t('sayDone'));
+    say(['done']);
     beep('done');
     logWorkout(false);
     render();
@@ -169,7 +196,7 @@ window.Player = (function () {
     stopTimer();
     try { wake && wake.release(); } catch (e) { }
     wake = null;
-    try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { }
+    stopVoice();
     st = null;
     document.getElementById('player-root').innerHTML = '';
     document.body.classList.remove('in-player');
@@ -327,7 +354,7 @@ window.Player = (function () {
     'p-sound': () => {
       const on = !(S.settings.sound || S.settings.voice);
       S.settings.sound = on; S.settings.voice = on; saveSettings();
-      if (!on) try { speechSynthesis.cancel(); } catch (e) { }
+      if (!on) stopVoice();
       render();
     },
     'p-fs': () => {
