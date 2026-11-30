@@ -71,6 +71,7 @@ const IC = {
   pen: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   chev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   trash: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  cal: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1" fill="#36cf57" stroke="none"/><circle cx="12" cy="14.5" r="1" fill="#e8b400" stroke="none"/><circle cx="15.5" cy="14.5" r="1" fill="#e5482f" stroke="none"/></svg>',
   mat: '<svg width="58" height="34" viewBox="0 0 58 34"><path d="M2 28 L36 18 L52 22 L18 33Z" fill="#8fc3ef"/><rect x="30" y="4" width="22" height="16" rx="8" fill="#4b5563" transform="rotate(-14 41 12)"/><ellipse cx="50" cy="9" rx="4" ry="7.5" fill="#6b9fd0" transform="rotate(-14 50 9)"/></svg>'
 };
 
@@ -79,6 +80,7 @@ function render() {
   if (S.view === 'times' && S.wiz) renderTimes();
   else if (S.view === 'pick' && S.wiz) renderPick();
   else if (S.view === 'overview') renderOverview();
+  else if (S.view === 'cal') renderCal();
   else renderHome();
 }
 
@@ -107,7 +109,7 @@ function renderHome() {
 
   $('#app').innerHTML = `
   <header class="topbar">
-    <span class="icon-btn"></span>
+    <button class="icon-btn" data-act="cal" aria-label="calendar">${IC.cal}</button>
     <h1>Core Workout</h1>
     <button class="icon-btn" data-act="settings" aria-label="settings">${IC.settings}</button>
   </header>
@@ -125,6 +127,60 @@ function renderHome() {
     </button>
     <h3 class="home-label">${t('saved')} ${S.saved.length ? `<span>(${S.saved.length})</span>` : ''}</h3>
     <div class="saved-list">${saved || `<p class="saved-empty">${t('savedEmpty')}</p>`}</div>
+    <div class="home-spacer"></div>
+  </main>`;
+}
+
+/* ===== Training calendar (same idea as the Fingerboard app): one dot per workout, colour = level ===== */
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function calLog() { return Store.get('log', []); }
+function renderCal() {
+  const log = calLog(), today = ymd(new Date()), loc = I18N.lang === 'ko' ? 'ko-KR' : 'de-DE';
+  if (!S.calSel) S.calSel = today;
+  if (!S.calMonth) S.calMonth = S.calSel.slice(0, 7);
+  const byDay = {};
+  log.forEach(e => { const k = ymd(new Date(e.date)); (byDay[k] = byDay[k] || []).push(e); });
+  const [y, m] = S.calMonth.split('-').map(Number), first = new Date(y, m - 1, 1);
+  const lead = (first.getDay() + 6) % 7, days = new Date(y, m, 0).getDate();
+  let cells = '';
+  for (let i = 0; i < Math.ceil((lead + days) / 7) * 7; i++) {
+    const d = new Date(y, m - 1, 1 + i - lead), k = ymd(d), es = byDay[k] || [];
+    const cls = ['cd', d.getMonth() !== m - 1 ? 'out' : '', es.length ? 'done' : '', k === today ? 'today' : '', k === S.calSel ? 'sel' : ''].join(' ');
+    cells += `<button class="${cls}" data-act="cal-sel" data-d="${k}"><span class="num">${d.getDate()}</span>${es.length ? `<span class="cdots">${es.slice(0, 4).map(e => `<i class="lv-${e.level ?? 0}"></i>`).join('')}</span>` : ''}</button>`;
+  }
+  const inMonth = log.filter(e => ymd(new Date(e.date)).startsWith(S.calMonth));
+  const mins = Math.round(inMonth.reduce((a, e) => a + (e.sec || 0), 0) / 60);
+  // streak: consecutive weeks (Mon–Sun) with at least one workout, counting back from this week
+  const wk = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.getTime(); };
+  const weeks = new Set(log.map(e => wk(e.date)));
+  let streak = 0, w0 = wk(Date.now());
+  if (!weeks.has(w0)) w0 -= 7 * 864e5;
+  while (weeks.has(w0)) { streak++; w0 = wk(w0 - 3 * 864e5); }
+  const sel = byDay[S.calSel] || [];
+  const selDate = new Date(S.calSel + 'T12:00:00').toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' });
+  const list = sel.length ? sel.map(e => {
+    const tm = new Date(e.date).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+    return `<div class="cal-entry"><i class="lv-${e.level ?? 0}"></i><div><b>${esc(e.name || t('lv' + (e.level ?? 0)))}</b>
+      <span>${tm} · ${fmt(e.sec || 0)} · ${t('calEx', { n: e.done ?? 0, t: e.n ?? e.done ?? 0 })}${e.partial ? ' · ' + t('calPartial') : ''}</span></div>
+      <button class="del-saved" data-act="cal-del" data-date="${e.date}" aria-label="delete">${IC.trash}</button></div>`;
+  }).join('') : `<p class="saved-empty">${t('calNone')}</p>`;
+  $('#app').innerHTML = `
+  <header class="topbar">
+    <button class="icon-btn" data-act="back" aria-label="back">${IC.back}</button>
+    <h1>${t('calTitle')}</h1>
+    <span class="icon-btn"></span>
+  </header>
+  <main class="cal-page">
+    <div class="cal-stats">
+      <div><b>${inMonth.length}</b><span>${t('calMonthN')}</span></div>
+      <div><b>${mins}</b><span>${t('calMin')}</span></div>
+      <div><b>${streak}</b><span>${t('calStreak')}</span></div>
+    </div>
+    <div class="cal-h"><button data-act="cal-mon" data-d="-1" aria-label="prev">‹</button><b>${first.toLocaleDateString(loc, { month: 'long', year: 'numeric' })}</b><button data-act="cal-mon" data-d="1" aria-label="next">›</button></div>
+    <div class="cal">${t('calWd').split(',').map(x => `<div class="wd">${x}</div>`).join('')}${cells}</div>
+    <div class="cal-leg"><span><i class="lv-0"></i>${t('lv0')}</span><span><i class="lv-1"></i>${t('lv1')}</span><span><i class="lv-2"></i>${t('lv2')}</span></div>
+    <h3 class="home-label">${selDate}</h3>
+    <div class="cal-list">${list}</div>
     <div class="home-spacer"></div>
   </main>`;
 }
@@ -612,6 +668,13 @@ const ACT = {
     if (history.state && history.state.v === 'overview') history.back(); else showHome();
   },
   back: () => goBack(),
+  cal: () => { S.calSel = null; S.calMonth = null; go('cal'); },
+  'cal-sel': el => { S.calSel = el.dataset.d; if (S.calSel.slice(0, 7) !== S.calMonth) S.calMonth = S.calSel.slice(0, 7); renderCal(); },
+  'cal-mon': el => { const [y, m] = S.calMonth.split('-').map(Number); S.calMonth = ymd(new Date(y, m - 1 + (+el.dataset.d), 1)).slice(0, 7); renderCal(); },
+  'cal-del': el => {
+    if (!confirm(t('calDelQ'))) return;
+    Store.set('log', calLog().filter(e => String(e.date) !== el.dataset.date)); renderCal();
+  },
   'go-home': () => goBack(),
   'start-level': el => {
     const L = LEVELS.find(x => x.level === +el.dataset.v);

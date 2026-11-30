@@ -8,6 +8,7 @@ window.Player = (function () {
     closeW: '<svg width="26" height="26" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
     fs: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V5a1 1 0 011-1h4M15 4h4a1 1 0 011 1v4M20 15v4a1 1 0 01-1 1h-4M9 20H5a1 1 0 01-1-1v-4"/></svg>',
     music: on => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>${on ? '' : '<path d="M3 3l18 18" stroke="#ff3b30"/>'}</svg>`,
+    spotify: '<svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M6.5 9.3c3.8-1.1 8-.8 11.2 1M7.2 12.4c3.1-.9 6.5-.6 9.2.9M7.8 15.3c2.5-.6 5.1-.4 7.3.8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>',
     down: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>',
     prev: '<svg width="26" height="26" viewBox="0 0 24 24" fill="#111"><rect x="4" y="5" width="3" height="14" rx="1"/><path d="M20 5.5v13a.8.8 0 01-1.2.7L8.6 12.7a.8.8 0 010-1.4l10.2-6.5a.8.8 0 011.2.7z"/></svg>',
     next: '<svg width="26" height="26" viewBox="0 0 24 24" fill="#111"><rect x="17" y="5" width="3" height="14" rx="1"/><path d="M4 5.5v13a.8.8 0 001.2.7l10.2-6.5a.8.8 0 000-1.4L5.2 4.8A.8.8 0 004 5.5z"/></svg>',
@@ -17,6 +18,10 @@ window.Player = (function () {
   };
 
   /* ---------- audio / voice / haptics ---------- */
+  /* Spotify / other music keeps playing: the audio session is "ambient" (mixes with other apps,
+     never pauses them). Voice announcements only duck the music briefly (iOS behaviour).
+     Videos are muted, so they never take the audio focus. */
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { }
   function unlockAudio() {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
@@ -24,13 +29,17 @@ window.Player = (function () {
     } catch (e) { actx = null; }
     try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { }
   }
-  function beep(freq, dur) {
+  /* original soft sine beeps, just louder (peak 0.9 instead of 0.35) */
+  const BEEPS = { tick: [880, 0.12], go: [1046, 0.32], rest: [660, 0.32], done: [1318, 0.5] };
+  function beep(kind) {
     if (!S.settings.sound || !actx) return;
     try {
+      if (actx.state === 'suspended') actx.resume();
+      const [freq, dur] = BEEPS[kind];
       const o = actx.createOscillator(), g = actx.createGain();
       o.type = 'sine'; o.frequency.value = freq;
       g.gain.setValueAtTime(0.0001, actx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.35, actx.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.9, actx.currentTime + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
       o.connect(g).connect(actx.destination);
       o.start(); o.stop(actx.currentTime + dur + 0.02);
@@ -92,7 +101,7 @@ window.Player = (function () {
   function advance(countDone) {
     const ph = cur();
     if (ph.k === 'work' && countDone) st.done++;
-    beep(ph.k === 'work' ? 660 : 1046, 0.32);
+    beep(ph.k === 'work' ? 'rest' : 'go');
     if (st.idx + 1 >= st.phases.length) return finish();
     enter(st.idx + 1);
   }
@@ -126,7 +135,7 @@ window.Player = (function () {
     if (sec !== st.lastSec) {
       st.lastSec = sec;
       if (sec <= 3 && sec >= 1 && remMs > 0) {
-        beep(880, 0.12); buzz(40);
+        beep('tick'); buzz(40);
         // spoken "3, 2, 1" before the next exercise starts (end of rest / get-ready)
         if (ph.k !== 'work') speak(t('cnt' + sec));
       }
@@ -141,14 +150,22 @@ window.Player = (function () {
     st.finished = true;
     stopTimer();
     speak(t('sayDone'));
-    beep(1318, 0.5);
-    const log = Store.get('log', []);
-    log.unshift({ date: Date.now(), sec: Math.round(st.elapsed / 1000), done: st.done, level: S.routine.level });
-    Store.set('log', log.slice(0, 200));
+    beep('done');
+    logWorkout(false);
     render();
+  }
+  /* calendar entry; an aborted workout counts once at least one exercise was done */
+  function logWorkout(partial) {
+    if (!st || st.logged || (partial && !st.done)) return;
+    st.logged = true;
+    const r = S.routine, nm = r.name ? (typeof r.name === 'string' ? r.name : r.name[I18N.lang]) : '';
+    const log = Store.get('log', []);
+    log.unshift({ date: Date.now(), sec: Math.round(st.elapsed / 1000), done: st.done, n: r.items.length, level: r.level ?? 0, name: nm || undefined, partial: partial || undefined });
+    Store.set('log', log.slice(0, 1000));
   }
 
   function exit() {
+    if (st && !st.finished) logWorkout(true);
     stopTimer();
     try { wake && wake.release(); } catch (e) { }
     wake = null;
@@ -186,6 +203,7 @@ window.Player = (function () {
   function sideButtons() {
     return `<div class="p-side">
       <button class="round" data-act="p-fs" aria-label="fullscreen">${PIC.fs}</button>
+      <a class="round spotify" href="spotify:" aria-label="${t('spotify')}">${PIC.spotify}</a>
       <button class="round" data-act="p-sound" aria-label="sound">${PIC.music(S.settings.sound || S.settings.voice)}</button>
       <button class="round" data-act="p-collapse" aria-label="pause">${PIC.down}</button>
     </div>`;
@@ -259,6 +277,7 @@ window.Player = (function () {
           <div class="prep-sub">${t('exerciseN', { n: 1, t: n })}</div>
           <div class="prep-name">${name} ${helpBtn(true)}</div>
           <button class="pill-start" data-act="p-start">${t('start')}</button>
+          <a class="pill-spotify" href="spotify:">${PIC.spotify} ${t('spotify')}</a>
         </div>` : ''}
       </div>`;
     }

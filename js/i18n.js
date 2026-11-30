@@ -3,6 +3,10 @@ const STR = {
   de: {
     area: 'Bauchmuskeln',
     lv0: 'Anfänger', lv1: 'Fortgeschritten', lv2: 'Profi',
+    calTitle: 'Kalender', calMonthN: 'Trainings im Monat', calMin: 'Minuten im Monat', calStreak: 'Wochen in Folge',
+    calWd: 'Mo,Di,Mi,Do,Fr,Sa,So', calNone: 'An diesem Tag hast du nicht trainiert.', calEx: '{n}/{t} Übungen',
+    calPartial: 'abgebrochen', calDelQ: 'Dieses Training aus dem Kalender löschen?',
+    spotify: 'Spotify öffnen',
     level: 'Level', time: 'Zeit', target: 'Zielbereich',
     min: 'min.', sec: 'Sek.',
     breakdown: 'Training {w} · Pause {r} · Vorbereitung {p}',
@@ -69,6 +73,10 @@ const STR = {
   ko: {
     area: '복근',
     lv0: '초급', lv1: '중급', lv2: '고급',
+    calTitle: '캘린더', calMonthN: '이번 달 운동', calMin: '이번 달 분', calStreak: '연속 주',
+    calWd: '월,화,수,목,금,토,일', calNone: '이 날은 운동하지 않았어요.', calEx: '{n}/{t}개 운동',
+    calPartial: '중단함', calDelQ: '이 운동 기록을 캘린더에서 삭제할까요?',
+    spotify: 'Spotify 열기',
     level: '레벨', time: '시간', target: '목표 부위',
     min: '분', sec: '초',
     breakdown: '운동 {w} · 휴식 {r} · 준비 {p}',
