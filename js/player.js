@@ -187,7 +187,7 @@ window.Player = (function () {
     st.logged = true;
     const r = S.routine, nm = r.name ? (typeof r.name === 'string' ? r.name : r.name[I18N.lang]) : '';
     const log = Store.get('log', []);
-    log.unshift({ date: Date.now(), sec: Math.round(st.elapsed / 1000), done: st.done, n: r.items.length, level: r.level ?? 0, name: nm || undefined, partial: partial || undefined });
+    log.unshift({ date: Date.now(), sec: Math.round(st.elapsed / 1000), done: st.done, n: r.items.length, level: r.level ?? 0, name: nm || undefined, partial: partial || undefined, kind: r.kind || undefined, leg: (!partial && r.legSec) || undefined });
     Store.set('log', log.slice(0, 1000));
   }
 
@@ -200,7 +200,7 @@ window.Player = (function () {
     st = null;
     document.getElementById('player-root').innerHTML = '';
     document.body.classList.remove('in-player');
-    renderOverview();
+    if (S.routine && S.routine.onExit) S.routine.onExit(); else renderOverview();
   }
   function stopTimer() { if (timer) clearInterval(timer); timer = null; }
 
@@ -241,7 +241,7 @@ window.Player = (function () {
     if (!st) { root.innerHTML = ''; return; }
     const n = items().length;
     if (st.finished) {
-      const kcal = Math.round(st.elapsed / 60000 * [5, 6.5, 8][S.routine.level]);
+      const kcal = Math.round(st.elapsed / 60000 * ([5, 6.5, 8][S.routine.level] ?? 3));   // stretching (level d) ≈ 3 kcal/min
       root.innerHTML = `<div class="player finish">
         <div class="fin-hero">
           <div class="fin-badge">${PIC.check}</div>

@@ -19,7 +19,7 @@ function workSets(area) {
   }));
   return out;
 }
-function coreLog() { return Store.get('log', []).filter(e => e.kind !== 'kraft'); }
+function coreLog() { return Store.get('log', []).filter(e => !['kraft', 'dehnen', 'dehnkraft'].includes(e.kind)); }
 
 /* single-series bar chart: thin bars, rounded tops, recessive grid, tap a bar for its value */
 function barChart(id, vals, labels, unit) {

@@ -169,9 +169,24 @@ PO.SW_B = P(PO.SW_A, { e1: [36, 95], a1: [16, 96], e2: [38, 88], a2: [18, 80], k
 // stretch
 PO.SCP_A = P(PO.CHILD, { a1: [32, 106] });
 PO.SCP_B = P(PO.CHILD, { h: [64, 100], e1: [58, 104], a1: [42, 98], e2: [62, 102], a2: [46, 96] });
+// stretching program (Dehnen): far leg flat, near leg raised straight with a strap
+PO.HSS_A = P(PO.SUP, { e1: [76, 84], a1: [96, 70], k1: [122, 72], f1: [141, 39], k2: [138, 104], f2: [170, 103] });
+PO.HSS_B = P(PO.HSS_A, { e1: [74, 82], a1: [94, 66], k1: [118, 70], f1: [132, 35] });
+PO.HSP_A = P(PO.SUP, { e1: [78, 86], a1: [100, 72], k1: [124, 73], f1: [146, 43], k2: [138, 104], f2: [170, 103] });
+PO.HSP_B = P(PO.HSP_A, { e1: [76, 82], a1: [98, 66], k1: [117, 70], f1: [129, 37] });
+PO.AHL_A = P(PO.SUP, { e1: [80, 80], a1: [104, 62], k1: [119, 70], f1: [131, 36], k2: [138, 104], f2: [170, 103] });
+PO.AHL_B = P(PO.AHL_A, { e1: [78, 106], a1: [100, 107], k1: [121, 71], f1: [136, 38] });
+// seated on a chair (prop), slump slider: knee bent + chin down ↔ knee straight + head up
+PO.NSL_A = { h: [118, 25], s: [107, 36], p: [102, 78], e1: [98, 58], a1: [92, 76], k1: [140, 80], f1: [142, 109], k2: [138, 82], f2: [141, 109], b: -3 };
+PO.NSL_B = P(PO.NSL_A, { h: [110, 19], k1: [140, 79], f1: [176, 72] });
+// quadruped rock back with a flat lower back
+PO.QRB_A = P(PO.QUAD, { b: 1, h: [41, 61] });
+PO.QRB_B = { h: [70, 72], s: [86, 80], p: [134, 77], e1: [70, 95], a1: [58, 108], k1: [112, 108], f1: [140, 108], b: 2 };
 
 /* ---------- SVG rendering ---------- */
 const MAT = '<path d="M8 112 L192 109 L197 117 L3 120 Z" fill="#3b3b3b"/><path d="M3 120 L197 117 L197 119.5 L3 122.5 Z" fill="#262626"/>';
+
+const CHAIR = '<rect x="78" y="80" width="36" height="6" rx="2" fill="#8d8d8d"/><path d="M82 86v24M110 86v24" stroke="#8d8d8d" stroke-width="4"/>';
 
 function figData(q) {
   const L = (a, b, c) => `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}L${c[0].toFixed(1)} ${c[1].toFixed(1)}`;
@@ -267,7 +282,7 @@ function figureSVG(id, opts) {
     vb = `${(cx - side / 2).toFixed(1)} ${(126 - side).toFixed(1)} ${side.toFixed(1)} ${side.toFixed(1)}`;
   }
   return `<svg class="fig" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" ${opts.anim ? `data-anim="${id}"` : ''} aria-hidden="true">
-    <rect x="-20" y="-20" width="240" height="170" fill="#ececec"/>${MAT}
+    <rect x="-20" y="-20" width="240" height="170" fill="#ececec"/>${MAT}${ex.prop === 'chair' ? CHAIR : ''}
     <g class="body" ${mirror ? 'transform="translate(200,0) scale(-1,1)"' : ''}>${bodyMarkup(q)}</g></svg>`;
 }
 

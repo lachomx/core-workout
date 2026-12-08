@@ -107,7 +107,7 @@ function renderHub() {
     const m = machineById(i.mid); if (!m) return;
     const a = mainArea(m, mVar(m, i.vid)); lastBy[a] = Math.max(lastBy[a] || 0, s.date);
   }));
-  Store.get('log', []).forEach(e => { if (e.kind !== 'kraft') lastBy.abs = Math.max(lastBy.abs || 0, e.date); });
+  Store.get('log', []).forEach(e => { if (!['kraft', 'dehnen', 'dehnkraft'].includes(e.kind)) lastBy.abs = Math.max(lastBy.abs || 0, e.date); });
   const ago = a => { if (!lastBy[a]) return t('never'); const d = Math.round((Date.now() - lastBy[a]) / 864e5); return d === 0 ? t('today') : t('daysAgo', { n: d }); };
   const tiles = AREAS.map(a => `<button class="area-tile" data-act="hub-area" data-v="${a}">
       <div class="area-map">${areaMini(a)}</div><b>${areaName(a)}</b><span>${ago(a)}</span></button>`).join('');
@@ -124,6 +124,7 @@ function renderHub() {
       <button class="area-tile soon" data-act="hub-finger"><div class="area-map finger">✋</div><b>${t('area_finger')}</b><span>${t('soon')}</span></button>
       <button class="area-tile multi" data-act="hub-multi"><div class="area-map multi">＋</div><b>${t('hubMulti')}</b><span>${t('hubMultiSub')}</span></button>
     </div>
+    ${typeof dehnCard === 'function' ? dehnCard() : ''}
     <button class="custom-card stats-card" data-act="k-stats">
       <span class="custom-ic">${IC.chart}</span>
       <span class="lv-info"><b>${t('stats')}</b><span>${t('statsSub')}</span></span>
