@@ -377,6 +377,8 @@ window.Player = (function () {
 
   return {
     start, actions,
+    /* shared with the machine training (kraft.js): same audio session, beeps, haptics, wake lock */
+    sound: { unlock: unlockAudio, beep, buzz, wake: requestWake, sleep() { try { if (wake) wake.release(); } catch (e) { } wake = null; } },
     adjustRest(deltaSec) {
       if (!st || cur().k !== 'rest') return;
       const nd = Math.max(1, cur().dur + deltaSec);

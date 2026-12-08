@@ -76,8 +76,11 @@ const IC = {
 };
 
 /* ===== Home ===== */
+/* views of the machine training and the hub live in kraft.js / statistik.js */
+const KVIEWS = {};
 function render() {
-  if (S.view === 'times' && S.wiz) renderTimes();
+  if (KVIEWS[S.view]) KVIEWS[S.view]();
+  else if (S.view === 'times' && S.wiz) renderTimes();
   else if (S.view === 'pick' && S.wiz) renderPick();
   else if (S.view === 'overview') renderOverview();
   else if (S.view === 'cal') renderCal();
@@ -109,7 +112,7 @@ function renderHome() {
 
   $('#app').innerHTML = `
   <header class="topbar">
-    <button class="icon-btn" data-act="cal" aria-label="calendar">${IC.cal}</button>
+    <button class="icon-btn" data-act="back" aria-label="back">${IC.back}</button>
     <h1>Core Workout</h1>
     <button class="icon-btn" data-act="settings" aria-label="settings">${IC.settings}</button>
   </header>
@@ -178,7 +181,7 @@ function renderCal() {
     </div>
     <div class="cal-h"><button data-act="cal-mon" data-d="-1" aria-label="prev">‹</button><b>${first.toLocaleDateString(loc, { month: 'long', year: 'numeric' })}</b><button data-act="cal-mon" data-d="1" aria-label="next">›</button></div>
     <div class="cal">${t('calWd').split(',').map(x => `<div class="wd">${x}</div>`).join('')}${cells}</div>
-    <div class="cal-leg"><span><i class="lv-0"></i>${t('lv0')}</span><span><i class="lv-1"></i>${t('lv1')}</span><span><i class="lv-2"></i>${t('lv2')}</span></div>
+    <div class="cal-leg"><span><i class="lv-0"></i>${t('lv0')}</span><span><i class="lv-1"></i>${t('lv1')}</span><span><i class="lv-2"></i>${t('lv2')}</span><span><i class="lv-k"></i>${t('calMachine')}</span></div>
     <h3 class="home-label">${selDate}</h3>
     <div class="cal-list">${list}</div>
     <div class="home-spacer"></div>
@@ -673,7 +676,12 @@ const ACT = {
   'cal-mon': el => { const [y, m] = S.calMonth.split('-').map(Number); S.calMonth = ymd(new Date(y, m - 1 + (+el.dataset.d), 1)).slice(0, 7); renderCal(); },
   'cal-del': el => {
     if (!confirm(t('calDelQ'))) return;
-    Store.set('log', calLog().filter(e => String(e.date) !== el.dataset.date)); renderCal();
+    const d = el.dataset.date;
+    Store.set('log', calLog().filter(e => String(e.date) !== d));
+    // a machine training also has its sets in cw_sessions
+    if (Store.get('sessions', []).some(x => String(x.date) === d)) Store.set('sessions', Store.get('sessions', []).filter(x => String(x.date) !== d));
+    Store.set('tomb', [...Store.get('tomb', []), 'log:' + d, 'sessions:' + d].slice(-2000));
+    renderCal();
   },
   'go-home': () => goBack(),
   'start-level': el => {
@@ -997,5 +1005,5 @@ if (oldFav && oldFav.v === 2 && !S.saved.length) {
 }
 if (oldFav) Store.set('fav', null);
 if (S.firstRun) saveCfg();
-// the app always opens on the home screen
-renderHome();
+// the app always opens on the hub (start screen); kraft.js and the other files load after this one
+document.addEventListener('DOMContentLoaded', () => render());
