@@ -64,6 +64,7 @@ function renderDehnen() {
     $('#app').innerHTML = `${top}<main class="home pad dehn">
       <section class="hero"><h2>${t('dStartH')}</h2><p class="home-sub">${t('dStartSub')}</p></section>
       <div class="dbox">${['dB_A', 'dB_B', 'dB_C', 'dB_DE', 'dB_T'].map(k => `<p>${t(k)}</p>`).join('')}</div>
+      <button class="secondary block mt" data-act="d-sitz">${t('dSitzBtn')}</button>
       <p class="muted">${t('dSafety')}</p>
       <button class="primary block" data-act="d-begin">${t('dStartBtn')}</button>
       <div class="home-spacer"></div></main>`;
@@ -97,6 +98,7 @@ function renderDehnen() {
     <div class="lib-list">${rows}</div>
     <button class="primary block mt" data-act="d-go">${t('dGo')}</button>
     <p class="muted dsafe">${t('dSafety')}</p>
+    <button class="secondary block mt" data-act="d-sitz">${t('dSitzBtn')}</button>
 
     <h4 class="label-blue mt">${t('dGymH')}</h4>
     <div class="dbox">
@@ -130,7 +132,12 @@ SHEETS.dinfo = () => `<div class="grabber"></div><div class="sheet-head"><h3>${t
   <div class="sheet-scroll dinfo">${t('dInfo').split('\n').map(l => `<p>${l}</p>`).join('')}</div>
   <div class="sheet-foot"><button class="primary block" data-act="close">${t('close')}</button></div>`;
 
+SHEETS.dsitz = () => `<div class="grabber"></div><div class="sheet-head"><h3>${t('dSitzH')}</h3></div>
+  <div class="sheet-scroll dinfo">${t('dSitz').split('\n').map(l => `<p>${l}</p>`).join('')}</div>
+  <div class="sheet-foot"><button class="primary block" data-act="close">${t('close')}</button></div>`;
+
 Object.assign(ACT, {
+  'd-sitz': () => openSheet({ type: 'dsitz' }),
   'd-open': () => go('d-home'),
   'd-info': () => openSheet({ type: 'dinfo' }),
   'd-begin': () => { const s = dState(); s.start = Date.now(); dSave(s); render(); },
