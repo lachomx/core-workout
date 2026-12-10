@@ -15,10 +15,12 @@ function workSets(area) {
     const m = machineById(it.mid); if (!m) return;
     const v = mVar(m, it.vid), a = mainArea(m, v);
     if (area !== 'all' && a !== area) return;
-    it.sets.forEach(x => { if (!x.w && num(x.reps)) out.push({ date: s.date, sid: s.id, mid: it.mid, vid: it.vid, a, kg: kgEff(x, it.perSide), reps: num(x.reps) }); });
+    it.sets.forEach(x => { if (!x.w && num(x.reps)) out.push({ date: s.date, sid: s.id, mid: it.mid, vid: it.vid, a, as: !!m.assist, kg: kgEff(x, it.perSide), reps: num(x.reps) }); });
   }));
   return out;
 }
+/* assisted machines (more kg = easier) do not count as volume */
+const volOf = x => x.as ? 0 : x.kg * x.reps;
 function coreLog() { return Store.get('log', []).filter(e => !['kraft', 'dehnen', 'dehnkraft'].includes(e.kind)); }
 
 /* single-series bar chart: thin bars, rounded tops, recessive grid, tap a bar for its value */
@@ -64,10 +66,10 @@ function spark(vals) {
 }
 /* best set per session of one machine (+ variant) */
 function machineHistory(mid, vid) {
-  const by = {};
+  const by = {}, as = !!machineById(mid).assist;   // assisted machines: least assistance is best
   workSets('all').filter(x => x.mid === mid && (!vid || x.vid === vid)).forEach(x => {
-    const e = e1rm(x.kg, x.reps), b = by[x.sid];
-    if (!b || e > b.v) by[x.sid] = { date: x.date, v: e, kg: x.kg, reps: x.reps };
+    const e = as ? x.kg : e1rm(x.kg, x.reps), b = by[x.sid];
+    if (!b || (as ? e < b.v : e > b.v)) by[x.sid] = { date: x.date, v: e, kg: x.kg, reps: x.reps };
   });
   return Object.values(by).sort((a, b) => a.date - b.date);
 }
@@ -75,11 +77,11 @@ function machineHistory(mid, vid) {
 function renderStats() {
   const area = S.statArea, ws = weeks(12), now = Date.now();
   const sets = workSets(area);
-  const vol = ws.map(w => sets.filter(x => x.date >= w && x.date < w + WEEK).reduce((a, x) => a + x.kg * x.reps, 0));
+  const vol = ws.map(w => sets.filter(x => x.date >= w && x.date < w + WEEK).reduce((a, x) => a + volOf(x), 0));
   const lab = ws.map(dm);
   const last4 = now - 28 * 864e5, prev4 = now - 56 * 864e5;
   const s4 = sets.filter(x => x.date >= last4), sp4 = sets.filter(x => x.date >= prev4 && x.date < last4);
-  const v4 = s4.reduce((a, x) => a + x.kg * x.reps, 0), vp4 = sp4.reduce((a, x) => a + x.kg * x.reps, 0);
+  const v4 = s4.reduce((a, x) => a + volOf(x), 0), vp4 = sp4.reduce((a, x) => a + volOf(x), 0);
   const core = (area === 'all' || area === 'abs') ? coreLog() : [];
   const nTrain = new Set(s4.map(x => x.sid)).size + core.filter(e => e.date >= last4).length;
   const delta = vp4 ? Math.round((v4 / vp4 - 1) * 100) : null;
@@ -90,8 +92,8 @@ function renderStats() {
   if (area === 'all') {
     const all = workSets('all');
     areaRows = AREAS.map(a => {
-      const c = all.filter(x => x.a === a && x.date >= last4).reduce((s, x) => s + x.kg * x.reps, 0);
-      const p = all.filter(x => x.a === a && x.date >= prev4 && x.date < last4).reduce((s, x) => s + x.kg * x.reps, 0);
+      const c = all.filter(x => x.a === a && x.date >= last4).reduce((s, x) => s + volOf(x), 0);
+      const p = all.filter(x => x.a === a && x.date >= prev4 && x.date < last4).reduce((s, x) => s + volOf(x), 0);
       if (!c && !p) return '';
       const d = p ? Math.round((c / p - 1) * 100) : null;
       return `<button class="stat-row" data-act="stat-area" data-v="${a}"><b>${areaName(a)}</b><span>${fmtKg(c)} kg</span>
@@ -106,7 +108,7 @@ function renderStats() {
     return { last: last.date, html: `<button class="stat-m" data-act="stat-m" data-mid="${mid}" data-vid="${vid}">
       <div class="thumb xs dark">${pictoSVG(mid, vid, { thumb: true })}</div>
       <div class="lib-info"><b>${esc(mName(m))}</b><span>${esc(varText(v).n)} · ${t('statBest', { kg: fmtKg(last.kg), r: last.reps })}</span></div>
-      ${spark(h.map(x => x.v))}<em class="${d == null ? '' : d >= 0 ? 'up' : 'down'}">${d == null ? '' : (d >= 0 ? '+' : '') + d + ' %'}</em></button>` };
+      ${spark(h.map(x => x.v))}<em class="${d == null ? '' : (m.assist ? d <= 0 : d >= 0) ? 'up' : 'down'}">${d == null ? '' : (d >= 0 ? '+' : '') + d + ' %'}</em></button>` };
   }).sort((a, b) => b.last - a.last).map(x => x.html).join('');
 
   const coreMin = core.length ? ws.map(w => Math.round(core.filter(e => e.date >= w && e.date < w + WEEK).reduce((a, e) => a + (e.sec || 0), 0) / 60)) : null;
@@ -134,7 +136,7 @@ SHEETS.mstat = sh => {
   }).join('');
   return `<div class="grabber"></div><div class="sheet-head"><h3>${esc(mName(m))}</h3></div>
     <div class="sheet-scroll"><p class="sticker-name">${esc(varText(v).n)}</p>
-      <h4 class="label-blue mt">${t('statE1rmT')}</h4>${lineChart('m', h.map(x => ({ date: x.date, v: x.v, note: fmtKg(x.kg) + ' kg × ' + x.reps })), 'kg')}
+      <h4 class="label-blue mt">${t(m.assist ? 'statAssistT' : 'statE1rmT')}</h4>${lineChart('m', h.map(x => ({ date: x.date, v: x.v, note: fmtKg(x.kg) + ' kg × ' + x.reps })), 'kg')}
       <p class="muted">${t('statE1rm')}</p>
       <h4 class="label-blue mt">${t('statHistory')}</h4>${rows}</div>
     <div class="sheet-foot"><button class="primary block" data-act="close">${t('close')}</button></div>`;

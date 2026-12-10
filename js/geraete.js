@@ -24,7 +24,7 @@ const MACHINES = [
   {
     id: 'shoulder_press', sticker: 'SHOULDER PRESS', brand: 'Technogym', ok: true,
     de: { n: 'Schulterpresse' }, ko: { n: '숄더 프레스' },
-    prim: ['shoulders'], sec: ['triceps', 'traps'], setup: ['seat'],
+    prim: ['shoulders'], sec: ['triceps'], setup: ['seat'],
     view: 'front', pose: { hx: 100, hy: 130, l: 6, ls: -6 },
     from: { a: 92, f: 92 }, to: { a: 168, f: 8 }, track: ['WL', 'WR'], draw: 'press',
     vars: [
@@ -50,7 +50,7 @@ const MACHINES = [
     ]
   },
   {
-    id: 'chest_press', sticker: 'CHEST PRESS', brand: 'Technogym', ok: false,
+    id: 'chest_press', sticker: 'CHEST PRESS', brand: 'Technogym', ok: true,
     de: { n: 'Brustpresse' }, ko: { n: '체스트 프레스' },
     prim: ['chest'], sec: ['shoulders', 'triceps'], setup: ['seat'],
     view: 'side', pose: { hx: 90, hy: 122, t: -4, th: -90, sh: 90 },
@@ -115,7 +115,7 @@ const MACHINES = [
     ]
   },
   {
-    id: 'leg_extension', sticker: 'LEG EXTENSION', brand: 'Technogym', ok: false,
+    id: 'leg_extension', sticker: 'LEG EXTENSION', brand: 'Technogym', ok: true,
     de: { n: 'Beinstrecker' }, ko: { n: '레그 익스텐션' },
     prim: ['quads'], sec: [], setup: ['back', 'pad'],
     view: 'side', pose: { hx: 88, hy: 118, t: -4, th: -90, a: 10, f: -36 },
@@ -128,9 +128,9 @@ const MACHINES = [
     ]
   },
   {
-    id: 'leg_curl', sticker: 'LEG CURL', brand: 'Technogym', ok: false,
+    id: 'leg_curl', sticker: 'LEG CURL', brand: 'Technogym', ok: true,
     de: { n: 'Beinbeuger (sitzend)' }, ko: { n: '시티드 레그 컬' },
-    prim: ['hamstrings'], sec: ['calves'], setup: ['back', 'pad'],
+    prim: ['hamstrings'], sec: [], setup: ['back', 'pad'],
     view: 'side', pose: { hx: 88, hy: 118, t: -4, th: -90, a: 10, f: -36 },
     from: { sh: 6 }, to: { sh: 108 }, track: ['A'], draw: 'legcurl',
     vars: [
@@ -139,7 +139,7 @@ const MACHINES = [
     ]
   },
   {
-    id: 'adductor', sticker: 'ADDUCTOR', brand: 'Technogym', ok: false,
+    id: 'adductor', sticker: 'ADDUCTOR', brand: 'Technogym', ok: true,
     de: { n: 'Adduktoren (Beine schliessen)' }, ko: { n: '이너 타이 (어덕션)' },
     prim: ['adductors'], sec: [], setup: ['start'],
     view: 'front', pose: { hx: 100, hy: 120, a: 18, f: -28 },
@@ -150,9 +150,9 @@ const MACHINES = [
     ]
   },
   {
-    id: 'abductor', sticker: 'ABDUCTOR', brand: 'Technogym', ok: false,
+    id: 'abductor', sticker: 'ABDUCTOR', brand: 'Technogym', ok: true,
     de: { n: 'Abduktoren (Beine öffnen)' }, ko: { n: '아웃 타이 (어브덕션)' },
-    prim: ['abductors'], sec: ['glutes'], setup: ['start'],
+    prim: ['glutes', 'abductors'], sec: [], setup: ['start'],
     view: 'front', pose: { hx: 100, hy: 120, a: 18, f: -28 },
     from: { l: 6, ls: -6 }, to: { l: 44, ls: -44 }, track: ['KL', 'KR'], draw: 'thigh',
     vars: [
@@ -172,9 +172,9 @@ const MACHINES = [
     ]
   },
   {
-    id: 'lower_back', sticker: 'LOWER BACK', brand: 'Technogym', ok: false,
+    id: 'lower_back', sticker: 'LOWER BACK', brand: 'Technogym', ok: true,
     de: { n: 'Rückenstrecker' }, ko: { n: '로워 백 익스텐션' },
-    prim: ['lowerback'], sec: ['glutes', 'hamstrings'], setup: ['seat', 'start'],
+    prim: ['lowerback'], sec: [], setup: ['seat', 'start'],
     view: 'side', pose: { hx: 88, hy: 122, th: -90, sh: 88, a: -24, f: -140 },
     from: { t: 34 }, to: { t: -8 }, track: ['head'], draw: 'lowback',
     vars: [
@@ -246,8 +246,127 @@ const MACHINES = [
       { id: 'facepull', prim: ['shoulders', 'upperback'], sec: ['traps'], de: { n: 'Face Pull', i: ['Rolle auf Kopfhöhe, Seil fassen, Daumen zeigen nach hinten.', 'Einen Schritt zurück, Arme gestreckt.', 'Seil zum Gesicht ziehen, Ellbogen hoch und nach aussen, langsam zurück.'], t: ['Gut für Haltung und hintere Schulter.', 'Leichtes Gewicht.', 'Am Ende die Schulterblätter zusammen.'] },
         ko: { n: '페이스 풀', i: ['도르래는 머리 높이, 엄지가 뒤를 향하게 로프를 잡아요.', '한 걸음 뒤로, 팔을 펴요.', '팔꿈치를 높이·바깥으로 하며 얼굴 쪽으로 당기고 천천히 돌아가요.'], t: ['자세와 뒤쪽 어깨에 좋아요.', '가벼운 무게로.', '끝에서 견갑골을 모아요.'] } }
     ]
+  },
+  /* ----- added 09.12.2026 from Aron's photos (Fitness First Trier Zentrum) ----- */
+  {
+    id: 'lat_machine', sticker: 'LAT MACHINE', brand: 'Technogym', ok: true,
+    de: { n: 'Latzug mit Stange (Lat Machine)' }, ko: { n: '랫 풀다운 (바)' },
+    prim: ['lats'], sec: ['biceps', 'shoulders'], setup: ['seat'],
+    view: 'front', back: true, pose: { hx: 100, hy: 132, l: 6, ls: -6 },
+    from: { a: 158, f: 6 }, to: { a: 42, f: 122 }, track: ['WL', 'WR'], draw: 'pull',
+    vars: [
+      { id: 'wide', de: { n: 'Breite Stange zur Brust', i: ['Knie fest unter das Polster, Stange breit fassen.', 'Brust raus, Oberkörper leicht nach hinten lehnen.', 'Stange zur oberen Brust ziehen, langsam wieder hochlassen, bis die Arme fast gestreckt sind.'], t: ['Rücken gerade halten (steht auch auf dem Gerät).', 'Zurück langsamer als beim Ziehen.', 'Am Ende die Griffe kontrolliert zurückführen, das Gewicht nicht fallen lassen.'] },
+        ko: { n: '와이드 바, 가슴으로', i: ['무릎을 패드 아래에 고정하고 바를 넓게 잡아요.', '가슴을 펴고 상체를 살짝 뒤로 기대요.', '바를 가슴 위쪽까지 당기고 팔이 거의 펴질 때까지 천천히 올려요.'], t: ['등은 곧게 유지해요 (기구에도 적혀 있어요).', '돌아갈 때는 당길 때보다 천천히.', '끝나면 손잡이를 천천히 돌려놓고 무게를 떨어뜨리지 마세요.'] } },
+      { id: 'under', sec: ['biceps', 'forearms'], de: { n: 'Untergriff schulterbreit', i: ['Stange schulterbreit fassen, Handflächen zeigen zu dir.', 'Brust raus, Blick nach vorne.', 'Ellbogen eng nach unten ziehen, bis die Stange auf Kinnhöhe ist, langsam zurück.'], t: ['Trifft mehr den Bizeps.', 'Schultern unten lassen.', 'Kein Schwung aus dem Oberkörper.'] },
+        ko: { n: '언더그립 어깨 너비', i: ['바를 어깨 너비로, 손바닥이 나를 보게 잡아요.', '가슴을 펴고 앞을 봐요.', '팔꿈치를 몸 가까이 아래로 당겨 바가 턱 높이에 오면 천천히 돌아가요.'], t: ['이두근에 더 자극이 와요.', '어깨는 내려 두세요.', '상체 반동을 쓰지 마세요.'] } }
+    ]
+  },
+  {
+    id: 'assisted_dip_chin', sticker: 'DIP/KLIMMZUG UNTERSTÜTZT', brand: 'Life Fitness', ok: true, assist: true,
+    de: { n: 'Dip & Klimmzug mit Unterstützung' }, ko: { n: '어시스트 딥 & 친업' },
+    prim: ['lats'], sec: ['biceps', 'shoulders'], setup: [],
+    view: 'side', pose: { hx: 100, hy: 150, t: 0, th: 0, sh: 90, a: -172, f: 0 },
+    from: { hy: 150, a: -172, f: 0 }, to: { hy: 116, a: -95, f: -137 }, track: ['head'], draw: 'assist',
+    vars: [
+      { id: 'chin', de: { n: 'Klimmzug', i: ['Gewicht als Unterstützung einstellen: mehr kg = leichter.', 'Füsse auf die Fussablagen, Griffe oben fassen, Knie auf das Polster.', 'Körper langsam nach oben ziehen, Brust raus; kontrolliert zurück, bis die Arme fast gestreckt sind.'], t: ['Ziel über die Wochen: weniger Unterstützung.', 'Zum Absteigen das Polster ganz hochbringen, bis die Gewichte aufliegen, dann rückwärts absteigen.', 'Nicht ruckartig hochziehen.'] },
+        ko: { n: '친업', i: ['보조 무게를 맞춰요: kg가 많을수록 쉬워요.', '발은 발판에, 위 손잡이를 잡고 무릎을 패드에 올려요.', '가슴을 펴고 천천히 몸을 끌어올린 뒤 팔이 거의 펴질 때까지 천천히 내려가요.'], t: ['몇 주에 걸쳐 보조 무게를 줄이는 게 목표예요.', '내릴 때는 패드를 끝까지 올려 무게가 닿게 한 뒤 뒤로 내려와요.', '반동으로 당기지 마세요.'] } },
+      { id: 'dip', prim: ['triceps', 'chest'], sec: ['shoulders'], from: { hy: 120, a: 0, f: 0 }, to: { hy: 140, a: 50, f: -105 },
+        de: { n: 'Dip', i: ['Griffe in die innere oder äussere Position drehen, Füsse auf die Fussablagen.', 'Griffe fassen, Knie auf das Polster, Arme gestreckt.', 'Körper kontrolliert absenken, Brust raus, Schultern zurück; langsam wieder hochdrücken.'], t: ['Nur so tief, wie es in der Schulter angenehm ist.', 'Ellbogen zeigen nach hinten, nicht weit nach aussen.', 'Mehr kg = mehr Hilfe; Ziel ist, sie langsam zu senken.'] },
+        ko: { n: '딥', i: ['손잡이를 안쪽이나 바깥쪽으로 돌리고 발은 발판에.', '손잡이를 잡고 무릎을 패드에, 팔은 펴요.', '가슴을 펴고 어깨를 뒤로 한 채 천천히 내려갔다가 다시 밀어 올라와요.'], t: ['어깨가 편한 깊이까지만 내려가요.', '팔꿈치는 뒤쪽으로, 옆으로 많이 벌리지 마세요.', 'kg가 많을수록 도움이 커요. 조금씩 줄여 가요.'] } }
+    ]
+  },
+  {
+    id: 'ab_crunch', sticker: 'AB CRUNCH', brand: 'Technogym', ok: true, plates: 'one',
+    de: { n: 'Bauchbank mit Scheiben (Ab Crunch)' }, ko: { n: '앱 크런치 벤치 (원판)' },
+    prim: ['abs'], sec: [], setup: [],
+    view: 'side', pose: { hx: 112, hy: 140, th: -128, sh: 100, a: 172, f: -150 },
+    from: { t: -62 }, to: { t: -18 }, track: ['head'], draw: 'abbench',
+    vars: [
+      { id: 'std', de: { n: 'Crunch', i: ['Scheiben auf den Hebel stecken (0 bis 30 kg, 5- und 10-kg-Scheiben).', 'Zurücklegen, Füsse fest, Griffe neben dem Kopf fassen.', 'Oberkörper einrollen, bis die Schulterblätter abheben; langsam zurück.'], t: ['Ohne Scheiben anfangen und die Bewegung lernen.', 'Kinn leicht zur Brust, Nacken nicht ziehen.', 'Ausatmen beim Einrollen, unten Spannung halten.'] },
+        ko: { n: '크런치', i: ['레버에 원판을 끼워요 (0–30kg, 5kg·10kg 원판).', '뒤로 누워 발을 고정하고 머리 옆 손잡이를 잡아요.', '견갑골이 뜰 때까지 상체를 말고 천천히 돌아가요.'], t: ['처음엔 원판 없이 동작부터 익혀요.', '턱은 살짝 당기고 목을 끌지 마세요.', '말 때 숨을 내쉬고 아래에서도 긴장을 유지해요.'] } }
+    ]
+  },
+  {
+    id: 'hack_squat', sticker: 'HACK SQUAT', brand: 'Hammer Strength', ok: true, plates: 'side',
+    de: { n: 'Hackenschmidt-Kniebeuge (Hack Squat)' }, ko: { n: '핵 스쿼트' },
+    prim: ['quads', 'glutes'], sec: ['hamstrings'], setup: [],
+    view: 'side', pose: { hx: 90, hy: 100, t: -35, a: -60, f: -120 },
+    from: { hx: 90, hy: 100, th: -35, sh: 0 }, to: { hx: 110, hy: 129, th: -93, sh: 116 }, track: ['H'], draw: 'hack',
+    vars: [
+      { id: 'std', de: { n: 'Füsse schulterbreit', i: ['Rücken an das Polster, Schultern unter die Polster, Füsse schulterbreit auf die Platte.', 'Sicherung lösen, Knie langsam beugen, bis die Oberschenkel etwa waagrecht sind.', 'Durch die ganze Fusssohle hochdrücken, oben Knie nicht durchdrücken.'], t: ['Der Schlitten wiegt schon 57 kg (Aufkleber). Trag hier nur die Scheiben ein.', 'Knie zeigen in Richtung Zehen.', 'Rücken bleibt ganz am Polster.'] },
+        ko: { n: '발 어깨 너비', i: ['등을 패드에, 어깨를 패드 아래에, 발은 어깨 너비로 발판에.', '안전 장치를 풀고 허벅지가 거의 수평이 될 때까지 천천히 무릎을 굽혀요.', '발바닥 전체로 밀어 올라가고 위에서 무릎을 잠그지 마세요.'], t: ['썰매 자체가 이미 57kg이에요 (스티커). 여기엔 원판 무게만 적어요.', '무릎은 발끝 방향으로.', '등은 패드에서 떨어지지 않게.'] } }
+    ]
+  },
+  {
+    id: 'pendulum_kickback', sticker: 'PENDULUM KICK BACK', brand: 'Glutebuilder', ok: true, plates: 'one',
+    de: { n: 'Pendel-Kickback (Gesäss)' }, ko: { n: '펜듈럼 킥백' },
+    prim: ['glutes', 'hamstrings'], sec: [], setup: ['pad'],
+    view: 'side', pose: { hx: 100, hy: 112, t: 42, a: -78, f: 0 },
+    from: { th: -62, sh: 92 }, to: { th: 58, sh: 14 }, track: ['A'], draw: 'kickback',
+    vars: [
+      { id: 'std', side: true, de: { n: 'Einbeinig nach hinten', i: ['Brust ans Polster, Griffe fassen, ein Fuss auf das Fusspolster.', 'Bein mit Kraft aus dem Gesäss nach hinten und oben drücken.', 'Oben kurz halten, langsam zurück; danach Seite wechseln.'], t: ['Kein Hohlkreuz: Bauch fest, Becken bleibt gerade.', 'Standbein leicht gebeugt.', 'Gleiche Wiederholungen auf beiden Seiten.'] },
+        ko: { n: '한 다리 뒤로', i: ['가슴을 패드에 대고 손잡이를 잡고 한 발을 발 패드에 올려요.', '엉덩이 힘으로 다리를 뒤·위로 밀어요.', '위에서 잠깐 멈추고 천천히 돌아간 뒤 반대쪽.'], t: ['허리가 꺾이지 않게 배에 힘, 골반은 곧게.', '지지하는 다리는 살짝 굽혀요.', '양쪽 횟수를 같게.'] } }
+    ]
+  },
+  {
+    id: 'hip_thrust', sticker: 'HIP THRUST ELITE', brand: 'Glutebuilder', ok: true, plates: 'side',
+    de: { n: 'Hip Thrust (Maschine)' }, ko: { n: '힙 스러스트 머신' },
+    prim: ['glutes', 'hamstrings'], sec: [], setup: ['pad'],
+    view: 'side', pose: { a: 40, f: 0 },
+    from: { hx: 100, hy: 140, t: -70, th: -115, sh: 103 }, to: { hx: 103, hy: 124, t: -90, th: -90, sh: 90 }, track: ['H'], draw: 'hipthrust',
+    vars: [
+      { id: 'std', de: { n: 'Hüfte hoch', i: ['Oberer Rücken auf das Polster, Gurt bzw. Polster über die Hüfte, Füsse flach auf die Platte.', 'Hüfte nach oben drücken, bis Oberkörper und Oberschenkel eine Linie bilden.', 'Oben das Gesäss fest anspannen, langsam absenken.'], t: ['Knie oben etwa im rechten Winkel.', 'Kinn leicht zur Brust, Rippen unten: kein Hohlkreuz.', 'Durch die Fersen drücken.'] },
+        ko: { n: '골반 올리기', i: ['등 위쪽을 패드에, 벨트나 패드를 골반 위에, 발은 발판에 평평하게.', '상체와 허벅지가 일직선이 될 때까지 골반을 밀어 올려요.', '위에서 엉덩이를 꽉 조이고 천천히 내려요.'], t: ['위에서 무릎은 약 90°.', '턱은 살짝 당기고 갈비뼈는 내려서 허리가 꺾이지 않게.', '뒤꿈치로 밀어요.'] } }
+    ]
+  },
+  {
+    id: 'multi_abductor', sticker: '3D MULTI ABDUCTOR', brand: 'Glutebuilder', ok: true, plates: 'one',
+    de: { n: '3D Multi Abduktor (Gesäss)' }, ko: { n: '3D 멀티 어브덕터' },
+    prim: ['glutes'], sec: ['abductors'], setup: ['back'],
+    view: 'front', pose: { hx: 100, hy: 120, a: 18, f: -28 },
+    from: { l: 6, ls: -6 }, to: { l: 46, ls: -46 }, track: ['KL', 'KR'], draw: 'thigh',
+    vars: [
+      { id: 'upright', de: { n: 'Lehne steil', i: ['Rückenlehne steil stellen, Polster an der Aussenseite der Knie.', 'Griffe fassen, Rücken an die Lehne.', 'Knie nach aussen drücken, kurz halten, langsam zurück.'], t: ['Becken bleibt ruhig, kein Schwung.', 'Oben 1 Sekunde halten.', 'Die Lehne verstellt, welchen Teil vom Gesäss du triffst.'] },
+        ko: { n: '등받이 세움', i: ['등받이를 세우고 패드는 무릎 바깥쪽에.', '손잡이를 잡고 등은 등받이에.', '무릎을 바깥으로 밀고 잠깐 멈춘 뒤 천천히 돌아가요.'], t: ['골반은 고정, 반동 없이.', '끝에서 1초 멈춰요.', '등받이 각도에 따라 엉덩이의 다른 부분에 자극이 와요.'] } },
+      { id: 'reclined', de: { n: 'Lehne flach', i: ['Rückenlehne weiter nach hinten stellen.', 'Polster an der Aussenseite der Knie, Griffe fassen.', 'Knie nach aussen drücken, kurz halten, langsam zurück.'], t: ['Trifft eher den unteren, grossen Gesässmuskel.', 'Gleiche Wiederholungen wie bei der steilen Lehne, dann vergleichen.', 'Langsam zurück, nicht aufschlagen lassen.'] },
+        ko: { n: '등받이 눕힘', i: ['등받이를 더 뒤로 젖혀요.', '패드는 무릎 바깥쪽, 손잡이를 잡아요.', '무릎을 바깥으로 밀고 잠깐 멈춘 뒤 천천히 돌아가요.'], t: ['아래쪽 큰 엉덩이 근육에 더 자극이 와요.', '세운 등받이와 같은 횟수로 해 보고 비교해요.', '천천히 돌아가고 부딪히지 않게.'] } }
+    ]
+  },
+  {
+    id: 'hip_thrust_tg', sticker: 'HIP THRUST', brand: 'Technogym', ok: true, plates: 'side',
+    de: { n: 'Hip Thrust (Technogym, gelb)' }, ko: { n: '힙 스러스트 (테크노짐)' },
+    prim: ['glutes'], sec: ['hamstrings', 'quads'], setup: ['pad'],
+    view: 'side', pose: { a: 40, f: 0 },
+    from: { hx: 100, hy: 140, t: -70, th: -115, sh: 103 }, to: { hx: 103, hy: 124, t: -90, th: -90, sh: 90 }, track: ['H'], draw: 'hipthrust',
+    vars: [
+      { id: 'std', de: { n: 'Hüfte hoch', i: ['Polster auf die Länge deiner Beine einstellen (gelber Pfeil auf dem Aufkleber).', 'Oberer Rücken auf das Polster, Hüftpolster über die Hüfte, Füsse flach auf die Platte.', 'Hüfte hochdrücken, bis Oberkörper und Oberschenkel eine Linie bilden, langsam absenken.'], t: ['Oben das Gesäss 1 Sekunde fest anspannen.', 'Kein Hohlkreuz: Rippen unten, Kinn leicht zur Brust.', 'Durch die Fersen drücken.'] },
+        ko: { n: '골반 올리기', i: ['다리 길이에 맞게 패드를 조절해요 (스티커의 노란 화살표).', '등 위쪽을 패드에, 골반 패드를 골반 위에, 발은 발판에 평평하게.', '상체와 허벅지가 일직선이 될 때까지 골반을 올리고 천천히 내려요.'], t: ['위에서 1초 동안 엉덩이를 꽉 조여요.', '허리가 꺾이지 않게 갈비뼈를 내리고 턱은 살짝 당겨요.', '뒤꿈치로 밀어요.'] } }
+    ]
+  },
+  {
+    id: 'incline_bench', sticker: 'SCHRÄGBANK (Langhantel)', brand: '', ok: true, plates: 'side',
+    de: { n: 'Schrägbankdrücken (Langhantel)' }, ko: { n: '인클라인 벤치 프레스 (바벨)' },
+    prim: ['chest'], sec: ['shoulders', 'triceps'], setup: [],
+    view: 'side', pose: { hx: 100, hy: 132, t: -60, th: -90, sh: 90 },
+    from: { a: 30, f: -150 }, to: { a: -120, f: 0 }, track: ['W'], draw: 'bench',
+    vars: [
+      { id: 'std', de: { n: 'Langhantel', i: ['Rücken und Kopf auf die Lehne, Füsse flach auf den Boden, Stange etwas breiter als schulterbreit fassen.', 'Stange aus der Ablage heben und kontrolliert zur oberen Brust senken.', 'Nach oben drücken, bis die Arme fast gestreckt sind.'], t: ['Die Stange wiegt 20 kg. Trag hier nur die Scheiben pro Seite ein.', 'Schulterblätter zusammen und nach unten, Po bleibt auf dem Sitz.', 'Bei schwerem Gewicht nur mit Hilfe (Spotter) trainieren.'] },
+        ko: { n: '바벨', i: ['등과 머리를 등받이에, 발은 바닥에, 바는 어깨보다 조금 넓게 잡아요.', '바를 거치대에서 들어 가슴 위쪽까지 천천히 내려요.', '팔이 거의 펴질 때까지 밀어 올려요.'], t: ['바는 20kg이에요. 여기엔 한쪽 원판 무게만 적어요.', '견갑골은 모으고 내리고, 엉덩이는 의자에서 떼지 마세요.', '무거운 무게는 보조자와 함께.'] } }
+    ]
+  },
+  {
+    id: 'decline_bench', sticker: 'NEGATIVBANK (Langhantel)', brand: '', ok: true, plates: 'side',
+    de: { n: 'Negativbankdrücken (Langhantel)' }, ko: { n: '디클라인 벤치 프레스 (바벨)' },
+    prim: ['chest'], sec: ['triceps', 'shoulders'], setup: ['foot'],
+    view: 'side', pose: { hx: 122, hy: 112, t: -105, th: -125, sh: 110 },
+    from: { a: 75, f: -150 }, to: { a: -75, f: 0 }, track: ['W'], draw: 'bench', decline: true,
+    vars: [
+      { id: 'std', de: { n: 'Langhantel', i: ['Beine unter die Rollen haken, zurücklegen, Kopf auf das Polster.', 'Stange etwas breiter als schulterbreit fassen und aus der Ablage heben.', 'Zur unteren Brust senken und wieder hochdrücken.'], t: ['Die Stange wiegt 20 kg. Trag hier nur die Scheiben pro Seite ein.', 'Ellbogen etwa 45° vom Körper, nicht ganz zur Seite.', 'Nur mit Hilfe (Spotter) schwer trainieren, Kopf liegt tiefer.'] },
+        ko: { n: '바벨', i: ['다리를 롤러 아래에 걸고 누워 머리를 패드에 대요.', '바를 어깨보다 조금 넓게 잡고 거치대에서 들어요.', '가슴 아래쪽까지 내렸다가 다시 밀어 올려요.'], t: ['바는 20kg이에요. 여기엔 한쪽 원판 무게만 적어요.', '팔꿈치는 몸에서 약 45°, 완전히 옆으로 벌리지 마세요.', '머리가 낮으니 무거운 무게는 보조자와 함께.'] } }
+    ]
   }
 ];
+
 const MACHINE_MAP = Object.fromEntries(MACHINES.map(m => [m.id, m]));
 const machineById = id => MACHINE_MAP[id];
 const mName = m => (m[I18N.lang] || m.de).n;
@@ -319,7 +438,7 @@ const dot = (p, r, c) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}
 
 /* forward kinematics: returns all joint points for a pose */
 function picPoints(m, o) {
-  const H = [o.hx, o.hy], P = { H };
+  const H = [o.hx, o.hy], P = { H, t: o.t };
   if (m.view === 'side') {
     P.S = add(H, dir(180 + o.t, 48));
     P.head = add(H, dir(180 + o.t, 67));
@@ -428,6 +547,38 @@ const DRAW = {
   cable(P) {
     const top = [160, 20];
     return { b: R_(156, 10, 16, 172) + dot(top, 6, PK.mach2), f: ln(top, P.W, 2, PK.mach2) + ln([P.W[0] - 6, P.W[1]], [P.W[0] + 6, P.W[1]], 5, PK.mach2) };
+  },
+  /* assisted dip / chin: tower behind, knee pad rises with the body */
+  assist(P, m, v) {
+    const dip = v && v.id === 'dip';
+    return { b: (dip ? ln([92, 124], [124, 124], 6, PK.mach2) : '') + R_(150, 14, 12, 168) + R_(98, 14, 64, 8) + R_(P.A[0] - 6, P.K[1] + 7, P.K[0] - P.A[0] + 14, 9, PK.mach2, 4) + R_(P.K[0] - 22, P.K[1] + 16, 6, Math.max(0, 181 - P.K[1] - 16)),
+      f: dip ? '' : ln([100, 46], [124, 46], 6, PK.mach2) };
+  },
+  abbench() {
+    return { b: ln([116, 150], [46, 104], 13, PK.mach) + R_(74, 150, 7, 31) + R_(146, 140, 7, 41) + ln([116, 152], [154, 146], 9, PK.mach) + R_(30, 178, 140, 4), f: '' };
+  },
+  hack(P) {
+    const bk = p => [p[0] - 9.8, p[1] + 6.9];
+    return { b: ln([40, 50], [121, 164], 5, PK.mach) + ln(bk(P.H), bk(P.S), 11, PK.mach2) + ln([124, 174], [158, 150], 7, PK.mach2) + R_(20, 178, 160, 4), f: '' };
+  },
+  kickback(P) {
+    const st = [P.H[0] + 2, P.H[1]], sk = [st[0] - 2, st[1] + 36], sa = [sk[0] + 2, 181];
+    return { b: `<g opacity=".45">${ln(st, sk, 14) + ln(sk, sa, 11)}</g>` + R_(150, 40, 10, 142) + ln([P.S[0] + 12, P.S[1] - 8], [P.S[0] + 4, P.S[1] + 18], 12, PK.mach2) + R_(20, 178, 160, 4),
+      f: dot([P.A[0] - 4, P.A[1] - 2], 6, PK.mach2) };
+  },
+  /* barbell bench (incline / decline): pad behind the back, uprights, plate seen end-on at the hands */
+  bench(P, m) {
+    const u = dir(180 + (P.t || 0), 1), bk = [u[1], -u[0]];   // direction behind the back
+    const off = p => [p[0] + bk[0] * 9, p[1] + bk[1] * 9];
+    const top = add(P.S, dir(180 + (P.t || 0), 22));
+    let b = ln(off(P.H), off(top), 12, PK.mach) + R_(P.S[0] - 16, 30, 7, 151) + R_(10, 178, 180, 4);
+    b += m.decline ? R_(P.H[0] - 3, P.H[1] + 10, 7, Math.max(0, 178 - P.H[1] - 10)) + dot([P.A[0] + 2, P.A[1] + 8], 6, PK.mach2)
+      : R_(P.H[0] - 10, P.H[1] + 8, 22, 7, PK.mach2) + R_(P.H[0] - 3, P.H[1] + 15, 7, Math.max(0, 178 - P.H[1] - 15));
+    return { b, f: `<circle cx="${P.W[0].toFixed(1)}" cy="${P.W[1].toFixed(1)}" r="15" fill="none" stroke="${PK.mach2}" stroke-width="5"/>` + dot(P.W, 4, PK.mach2) };
+  },
+  hipthrust(P) {
+    return { b: R_(30, 128, 34, 10, PK.mach2, 5) + R_(44, 138, 7, 43) + R_(130, 164, 36, 6, PK.mach2) + R_(150, 170, 7, 10) + R_(20, 178, 160, 4),
+      f: R_(P.H[0] - 13, P.H[1] - 15, 26, 8, PK.mach2, 4) };
   }
 };
 
@@ -472,7 +623,7 @@ function picAdjust(m) {
 }
 function picFrame(m, v, u, arcs) {
   const o = picPose(m, v, u), P = picPoints(m, o);
-  const parts = DRAW[m.draw] ? DRAW[m.draw](P, m) : { b: '', f: '' };
+  const parts = DRAW[m.draw] ? DRAW[m.draw](P, m, v) : { b: '', f: '' };
   const fig = m.view === 'side' ? figSide(P) : figFront(P, m.back);
   return parts.b + arcs + fig + parts.f;
 }

@@ -194,7 +194,7 @@ function newSets(mid, vid, n) {
 function startTraining() {
   const p = S.kplan;
   const run = { start: Date.now(), areas: p.areas.slice(), rest: p.rest, cur: 0, restEnd: 0,
-    items: S.klist.map(it => ({ mid: it.mid, vid: it.vid, perSide: !!msGet(it.mid).perSide, sets: newSets(it.mid, it.vid, p.sets) })) };
+    items: S.klist.map(it => ({ mid: it.mid, vid: it.vid, perSide: !!(msGet(it.mid).perSide ?? machineById(it.mid).plates === 'side'), sets: newSets(it.mid, it.vid, p.sets) })) };
   Store.set('ktrain', run);
   try { Player.sound.unlock(); Player.sound.wake(); } catch (e) { }
   S.stack = ['hub', 'k-train']; S.view = 'k-train';
@@ -229,13 +229,13 @@ function renderKTrain() {
       <div class="mchips">${muscleChips(m, v)}</div>
       ${setup ? `<p class="k-setup" data-act="k-info-cur">${setup}</p>` : (m.setup && m.setup.length ? `<button class="k-setup add" data-act="k-info-cur">${t('kSetupAdd')}</button>` : '')}
       ${last ? `<p class="k-last big">${esc(last)}</p>` : ''}
-      <div class="set-head"><span>${t('kSet')}</span><span>${t('kKg')}${it.perSide ? ' · ' + t('kPerSideS') : ''}</span><span>${t('kReps')}</span><span></span></div>
+      <div class="set-head"><span>${t('kSet')}</span><span>${m.assist ? t('kAssistS') + ' ' : ''}${t('kKg')}${it.perSide ? ' · ' + t('kPerSideS') : ''}</span><span>${t('kReps')}</span><span></span></div>
       <div class="sets">${sets}</div>
       <div class="set-tools">
         <button class="ghost sm" data-act="k-addset">${t('kAddSet')}</button>
         <label class="toggle-row inline"><span>${t('kPerSide')}</span><input type="checkbox" data-kin="perSide" ${it.perSide ? 'checked' : ''}><i></i></label>
       </div>
-      <p class="muted k-hint">${t('kWarmHint')}</p>
+      <p class="muted k-hint">${m.assist ? t('kAssistHint') + ' ' : ''}${t('kWarmHint')}</p>
     </div>
     <div class="home-spacer tall"></div>
   </main>
@@ -309,22 +309,15 @@ function finishTraining() {
 
 function renderKDone() {
   const d = S.kdone; if (!d) { S.view = 'hub'; S.stack = ['hub'];
-Object.assign(IC, {
-  chart: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg>',
-  swap: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
-  up: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>',
-  x: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
-});
-/* pictograms inside sheets start moving as soon as the sheet is drawn */
-const _renderSheet = renderSheet;
-renderSheet = function (fresh) { _renderSheet(fresh); Picto.scan($('#sheets')); }; renderHub(); return; }
+  renderHub(); return; }
   const { ses, prevBest } = d;
   let vol = 0, nsets = 0;
   const rows = ses.items.map(it => {
     const m = machineById(it.mid), v = mVar(m, it.vid);
     const work = it.sets.filter(s => !s.w);
     let best = null;
-    work.forEach(s => { const e = e1rm(kgEff(s, it.perSide), num(s.reps)); vol += kgEff(s, it.perSide) * num(s.reps); nsets++; if (!best || e > best.e) best = { e, s }; });
+    // assisted machines (more kg = easier) give no volume and no "new best"
+    work.forEach(s => { nsets++; if (m.assist) return; const e = e1rm(kgEff(s, it.perSide), num(s.reps)); vol += kgEff(s, it.perSide) * num(s.reps); if (!best || e > best.e) best = { e, s }; });
     const pr = best && prevBest[it.mid + ':' + it.vid] != null && best.e > prevBest[it.mid + ':' + it.vid] + .01;
     return `<div class="done-row"><div class="thumb xs dark">${pictoSVG(it.mid, it.vid, { thumb: true })}</div>
       <div class="lib-info"><b>${esc(mName(m))}</b><span>${it.sets.map(s => (s.w ? 'W ' : '') + (s.kg || 0) + '×' + s.reps).join(' · ')}</span></div>
