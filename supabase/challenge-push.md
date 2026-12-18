@@ -28,6 +28,8 @@ Einmalig, im Projektordner auf dem Mac (Supabase CLI: `brew install supabase/tap
 5. `supabase/challenge-push.sql` im SQL-Editor ausführen (vorher `<CRON_SECRET>` ersetzen).
 6. In der App beim Cloud-Sync anmelden, Challenges öffnen, Erinnerung einschalten, Mitteilungen erlauben.
 
+Testnachricht an alle angemeldeten Geräte (unabhängig vom Trainingsstand): `?test=1`. Echte Erinnerung sofort: `?force=1`.
+
 Test ohne auf 18 Uhr zu warten:
 ```bash
 curl -X POST 'https://pjearscszkvvbxipgrkm.supabase.co/functions/v1/challenge-reminder?force=1' -H 'x-cron-secret: <CRON_SECRET>'
