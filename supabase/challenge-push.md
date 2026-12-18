@@ -1,5 +1,10 @@
 # Challenge-Erinnerung um 18 Uhr per Push
 
+**Status (19.12.2026): eingerichtet** im Supabase-Projekt `karteikarten`:
+Tabelle `cw_store` (`supabase/cw-store-setup.sql`), Secrets `VAPID_*` und `CRON_SECRET`, Funktion `challenge-reminder`
+(veröffentlicht mit `--use-api`, nimmt `js/challenge-core.js` mit), stündlicher pg_cron-Job `cw-challenge-reminder`.
+Der Public Key steht in `js/challenge.js`. Die Schritte unten sind nur nötig, um alles neu aufzusetzen.
+
 Ohne diese Einrichtung kommt die Erinnerung nur, wenn die App um 18 Uhr offen ist
 oder danach geöffnet wird. Mit ihr kommt sie auch bei geschlossener App.
 Auf dem iPhone braucht es iOS 16.4+ und die App muss über „Zum Home-Bildschirm“ installiert sein.

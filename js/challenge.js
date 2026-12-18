@@ -6,8 +6,8 @@
    Without that setup the reminder comes when the app is open at 18:00 or opened later that evening. */
 
 const CH = ChallengeCore;
-/* Web Push public key (VAPID). Empty = only the in-app reminder. Setup: supabase/challenge-push.md */
-const PUSH_PUBLIC_KEY = '';
+/* Web Push public key (VAPID, public by design; the private key is a Supabase secret). Empty = only the in-app reminder. Setup: supabase/challenge-push.md */
+const PUSH_PUBLIC_KEY = 'BJtwOdDUXkgsiQnYvNyfrC6y7M_LqRegI8XO8lAcKENuA_ar90sUb_4KqKaS9G4txIiTW3jySG61ebEMnk92XsY';
 const REMIND_HOUR = 18;
 const CH_COLORS = ['#ff6a00', '#e5303f', '#8b5cf6', '#0ea5e9'];
 

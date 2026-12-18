@@ -18,6 +18,7 @@
 /supabase/*
 !/supabase/challenge-push.md
 !/supabase/challenge-push.sql
+!/supabase/cw-store-setup.sql
 !/supabase/functions/
 /supabase/functions/*
 !/supabase/functions/challenge-reminder/
