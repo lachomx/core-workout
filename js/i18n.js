@@ -307,3 +307,45 @@ Object.assign(STR.ko, {
   dInfoH: '왜 이렇게?',
   dInfo: '모두 검증된 규칙 모음에서 왔어요 (R = 규칙, A/B/C = 근거 강도).\n양: 다리마다 주 10분 정도, 최소 7주 (R4, R5). 한 번에 30초면 충분 (R6). 나누는 방법은 크게 중요하지 않아요 (R7).\n방법: 정적 스트레칭과 수축-이완은 비슷하게 좋아요 (R10 A, R11 B). 확실히 당기는 정도까지만, 통증은 안 돼요 (R9).\n근력: 무게를 든 전체 범위 근력 운동은 스트레칭만큼 효과가 있어요 (R12 A). 신장성 운동은 최소 6주, 주 2회 (R14), 천천히 늘리기 (R15, R16).\n신경 슬라이더: 스트레칭에 더하면 효과가 조금 더 있고 근거는 낮아요 (R17). 주 3–5일, 적은 세트 (R19).\n근거 없음: 헬스장 운동 종류, 다리 능동 유지, 뒤로 밀기. 제안일 뿐이에요.\n운동 전: 근육당 정적 스트레칭 60초 이하, 그 뒤 동적 준비운동 (R21). 프로그램은 운동 후나 저녁에.\n10주 후: 주 3회 이상 계속, 아니면 일부가 줄어요 (R20).\n스트레칭으로 의자에 앉는 자세는 바뀌지 않지만, 다리를 뻗고 앉을 때는 도움이 돼요 (R25, R28). 자세한 건 ‘앉는 자세’에서.'
 });
+
+/* challenges */
+Object.assign(STR.de, {
+  chTitle: 'Challenges', chCardSub: '30 oder 100 Tage am Stück', chCardRun: '{name}: {n}/{d} 🔥',
+  chIntro: 'Trainiere jeden Tag in deinem Bereich. Jeder geschaffte Tag bekommt ein 🔥 im Kalender.',
+  chNew: 'Neue Challenge', chNewSub: '30 oder 100 Tage, ein oder mehrere Bereiche',
+  chLen: 'Dauer', chDays: '{n} Tage', chAreas: 'Bereiche', chAreasHint: 'Mehrere wählen = kombinierte Challenge. Jeder Tag mit einem dieser Bereiche zählt.',
+  chStart: 'Challenge starten', chPickArea: 'Wähle mindestens einen Bereich', chStarted: 'Challenge gestartet 🔥',
+  chProgress: '{n} von {d} Tagen', chToday: 'Heute geschafft', chOpen: 'Heute noch offen',
+  chDanger: 'Heute trainieren, sonst ist die Serie weg!', chJoker: 'Joker frei', chJokerUsed: 'Joker verbraucht',
+  chWaiting: 'Startet mit deinem nächsten Training', chLost: 'Serie am {d} verloren ({n} Tage). Das nächste Training startet neu.',
+  chDone: 'Geschafft! 🏆', chDoneOn: 'Abgeschlossen am {d}', chDelQ: 'Diese Challenge löschen?', chEmpty: 'Noch keine Challenge.',
+  chRules: 'Regeln', chRule1: 'Ein Tag zählt, wenn du an dem Tag in einem der gewählten Bereiche trainierst.',
+  chRule2: 'Einen einzigen Tag darfst du auslassen (Joker). Trainierst du danach nicht wieder, verschwinden Fortschritt und Feuer.',
+  chRule3: 'Der heutige Tag zählt erst um Mitternacht als verpasst.',
+  chRemind: 'Erinnerung täglich um 18 Uhr', chRemindOff: 'Mitteilungen sind im Browser blockiert. Erlaube sie in den Einstellungen.',
+  chRemindNo: 'Dieses Gerät unterstützt keine Mitteilungen. Auf dem iPhone: App über „Zum Home-Bildschirm“ installieren.',
+  chRemindLocal: 'Die Erinnerung kommt, wenn die App um 18 Uhr offen ist oder danach geöffnet wird.',
+  chRemindLogin: 'Für Push auch bei geschlossener App: in den Einstellungen beim Cloud-Sync anmelden.',
+  chRemindPush: 'Push ist aktiv – auch wenn die App geschlossen ist.',
+  chJokerLeg: 'Joker', area_stretch: 'Stretching'
+});
+Object.assign(STR.ko, {
+  chTitle: '챌린지', chCardSub: '30일 또는 100일 연속', chCardRun: '{name}: {n}/{d} 🔥',
+  chIntro: '매일 고른 부위를 운동하세요. 해낸 날마다 캘린더에 🔥가 생겨요.',
+  chNew: '새 챌린지', chNewSub: '30일 또는 100일, 한 부위 또는 여러 부위',
+  chLen: '기간', chDays: '{n}일', chAreas: '부위', chAreasHint: '여러 개 고르면 복합 챌린지예요. 이 중 한 부위만 운동해도 그날은 인정돼요.',
+  chStart: '챌린지 시작', chPickArea: '부위를 하나 이상 고르세요', chStarted: '챌린지 시작 🔥',
+  chProgress: '{d}일 중 {n}일', chToday: '오늘 완료', chOpen: '오늘 아직 안 함',
+  chDanger: '오늘 운동하지 않으면 연속 기록이 사라져요!', chJoker: '조커 남음', chJokerUsed: '조커 사용함',
+  chWaiting: '다음 운동부터 시작돼요', chLost: '{d}에 연속 기록이 끊겼어요 ({n}일). 다음 운동부터 다시 시작해요.',
+  chDone: '완료! 🏆', chDoneOn: '{d} 완료', chDelQ: '이 챌린지를 삭제할까요?', chEmpty: '아직 챌린지가 없어요.',
+  chRules: '규칙', chRule1: '고른 부위 중 하나라도 운동한 날은 인정돼요.',
+  chRule2: '딱 하루는 쉬어도 돼요 (조커). 그다음 날도 운동하지 않으면 기록과 불꽃이 사라져요.',
+  chRule3: '오늘은 자정이 지나야 놓친 날이 돼요.',
+  chRemind: '매일 18시 알림', chRemindOff: '브라우저에서 알림이 차단되어 있어요. 설정에서 허용하세요.',
+  chRemindNo: '이 기기는 알림을 지원하지 않아요. iPhone에서는 "홈 화면에 추가"로 앱을 설치하세요.',
+  chRemindLocal: '18시에 앱이 열려 있거나 그 뒤에 열면 알림이 와요.',
+  chRemindLogin: '앱을 닫아도 푸시를 받으려면 설정에서 클라우드 동기화에 로그인하세요.',
+  chRemindPush: '푸시가 켜져 있어요. 앱을 닫아도 와요.',
+  chJokerLeg: '조커', area_stretch: '스트레칭'
+});

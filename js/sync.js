@@ -1,5 +1,5 @@
 /* ===== Cloud sync (Supabase, same project and login as the Karteikarten app) =====
-   Table public.cw_store: one row per user and key (sessions, log, msettings, tomb). Setup: supabase-setup.sql.
+   Table public.cw_store: one row per user and key (sessions, log, msettings, challenges, tomb; 'push' is written by challenge.js). Setup: supabase-setup.sql.
    Merge: lists are joined by id (sessions: id, log: date); deleted entries are kept as tombstones in cw_tomb,
    so a delete on one device also deletes on the other. msettings: per machine, the newer write wins (field _t).
    Without a login the app stays fully offline. */
@@ -8,7 +8,7 @@ const Sync = (function () {
   const KEY = 'sb_publishable_KcXfeuzOgTd4HpSuHsF5EA_QgDJMV8H';
   const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
   const AUTH = 'cw-auth';
-  const KEYS = ['sessions', 'log', 'msettings', 'tomb'];
+  const KEYS = ['sessions', 'log', 'msettings', 'challenges', 'tomb'];
   let client = null, user = null, timer = null, busy = false, applying = false;
   const st = { state: 'off', last: Store.get('synced', 0), error: '' };
 
@@ -49,6 +49,7 @@ const Sync = (function () {
         tomb: tombArr,
         sessions: mergeList('sessions', Store.get('sessions', []), remote.sessions, tomb),
         log: mergeList('log', Store.get('log', []), remote.log, tomb),
+        challenges: mergeList('challenges', Store.get('challenges', []), remote.challenges, tomb),
         msettings: mergeObj(Store.get('msettings', {}), remote.msettings || {})
       };
       applying = true;
@@ -59,7 +60,8 @@ const Sync = (function () {
       if (up.error) throw up.error;
       const now = Date.now(); Store.set('synced', now);
       set({ state: 'ok', last: now });
-      if (['hub', 'k-stats', 'cal'].includes(S.view) && !S.sheet) render();
+      if (['hub', 'k-stats', 'cal', 'ch-home'].includes(S.view) && !S.sheet) render();
+      document.dispatchEvent(new Event('cw-synced'));
     } catch (e) {
       applying = false;
       const msg = String((e && e.message) || e);
@@ -82,7 +84,7 @@ const Sync = (function () {
       const { data } = await c.auth.getSession();
       user = data.session ? data.session.user : null;
       set({ state: user ? 'ok' : 'off' });
-      if (user) schedule(300);
+      if (user) { schedule(300); document.dispatchEvent(new Event('cw-login')); }
     } catch (e) { set({ state: 'error', error: t('syncOffline') }); }
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && user) schedule(500); });
@@ -90,6 +92,7 @@ const Sync = (function () {
 
   return {
     init, now: () => schedule(0),
+    client: sb, user: () => user,
     async signIn(email, pw, create) {
       const c = await sb();
       const res = create ? await c.auth.signUp({ email, password: pw }) : await c.auth.signInWithPassword({ email, password: pw });
@@ -97,6 +100,7 @@ const Sync = (function () {
       user = res.data.user || (res.data.session && res.data.session.user);
       if (create && !res.data.session) { user = null; set({ state: 'off', error: t('syncConfirm') }); return; }
       set({ state: 'ok', error: '' }); schedule(0);
+      document.dispatchEvent(new Event('cw-login'));
     },
     async signOut() { try { const c = await sb(); await c.auth.signOut(); } catch (e) { } user = null; set({ state: 'off', error: '' }); },
     status: () => Object.assign({ email: user && user.email }, st),

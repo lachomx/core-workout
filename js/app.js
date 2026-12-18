@@ -145,11 +145,12 @@ function renderCal() {
   log.forEach(e => { const k = ymd(new Date(e.date)); (byDay[k] = byDay[k] || []).push(e); });
   const [y, m] = S.calMonth.split('-').map(Number), first = new Date(y, m - 1, 1);
   const lead = (first.getDay() + 6) % 7, days = new Date(y, m, 0).getDate();
+  const marks = typeof calMarks === 'function' ? calMarks() : {};   // challenge flames (challenge.js)
   let cells = '';
   for (let i = 0; i < Math.ceil((lead + days) / 7) * 7; i++) {
     const d = new Date(y, m - 1, 1 + i - lead), k = ymd(d), es = byDay[k] || [];
     const cls = ['cd', d.getMonth() !== m - 1 ? 'out' : '', es.length ? 'done' : '', k === today ? 'today' : '', k === S.calSel ? 'sel' : ''].join(' ');
-    cells += `<button class="${cls}" data-act="cal-sel" data-d="${k}"><span class="num">${d.getDate()}</span>${es.length ? `<span class="cdots">${es.slice(0, 4).map(e => `<i class="lv-${e.level ?? 0}"></i>`).join('')}</span>` : ''}</button>`;
+    cells += `<button class="${cls}" data-act="cal-sel" data-d="${k}"><span class="num">${d.getDate()}</span>${es.length ? `<span class="cdots">${es.slice(0, 4).map(e => `<i class="lv-${e.level ?? 0}"></i>`).join('')}</span>` : ''}${marks[k] ? `<span class="cfire">${marks[k].slice(0, 3).join('')}</span>` : ''}</button>`;
   }
   const inMonth = log.filter(e => ymd(new Date(e.date)).startsWith(S.calMonth));
   const mins = Math.round(inMonth.reduce((a, e) => a + (e.sec || 0), 0) / 60);
@@ -182,6 +183,7 @@ function renderCal() {
     <div class="cal-h"><button data-act="cal-mon" data-d="-1" aria-label="prev">‹</button><b>${first.toLocaleDateString(loc, { month: 'long', year: 'numeric' })}</b><button data-act="cal-mon" data-d="1" aria-label="next">›</button></div>
     <div class="cal">${t('calWd').split(',').map(x => `<div class="wd">${x}</div>`).join('')}${cells}</div>
     <div class="cal-leg"><span><i class="lv-0"></i>${t('lv0')}</span><span><i class="lv-1"></i>${t('lv1')}</span><span><i class="lv-2"></i>${t('lv2')}</span><span><i class="lv-k"></i>${t('calMachine')}</span></div>
+    ${typeof calLegendCh === 'function' ? calLegendCh() : ''}
     <h3 class="home-label">${selDate}</h3>
     <div class="cal-list">${list}</div>
     <div class="home-spacer"></div>

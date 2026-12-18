@@ -11,3 +11,13 @@
 !/vid/
 !/version.txt
 !/voice/
+!/sw.js
+!/tests/
+# only the challenge push files of supabase/ (a local supabase/ folder may hold secrets)
+!/supabase/
+/supabase/*
+!/supabase/challenge-push.md
+!/supabase/challenge-push.sql
+!/supabase/functions/
+/supabase/functions/*
+!/supabase/functions/challenge-reminder/
