@@ -20,12 +20,14 @@ const FIG_IMG = {
   side_hip_dip: ['img/side_hip_dip.webp']
 };
 
-/* Seamless motion loops (animated WebP from the Krea MP4 – plays on iPhone even in Low Power Mode; MP4 also supported) made with Krea from the start and end image above, see bilder-ki/).
+/* Seamless motion loops (MP4) made with the photo puppet (bilder-ki/puppe/ANLEITUNG.md); russian_twist is still a Krea clip.
+   vid/<id>.webp = first frame, shown while the video loads. Raise ?v= when a video changes, otherwise phones keep the old file.
    Used where a figure is animated (detail view, player); lists keep the still image. */
 const FIG_VID = {
-  crunch: 'vid/crunch.mp4',
-  leg_raise: 'vid/leg_raise.mp4',
+  crunch: 'vid/crunch.mp4?v=2',
+  leg_raise: 'vid/leg_raise.mp4?v=2',
   russian_twist: 'vid/russian_twist.mp4',
-  scissor_kicks: 'vid/scissor_kicks.mp4',
-  knee_tuck: 'vid/knee_tuck.mp4'
+  scissor_kicks: 'vid/scissor_kicks.mp4?v=2',
+  knee_tuck: 'vid/knee_tuck.mp4?v=2',
+  v_up: 'vid/v_up.mp4?v=2'
 };

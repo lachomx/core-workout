@@ -252,7 +252,7 @@ function figureIMG(ex, id, files, opts) {
   }
   if (vid) {
     return `<div class="fig-img${ex.side === 'R' ? ' mirror' : ''}" aria-hidden="true">
-      <video src="${vid}" poster="${files[0]}" muted loop playsinline autoplay preload="auto" data-animvid="${id}"></video></div>`;
+      <video src="${vid}" poster="${vid.replace('.mp4', '.webp')}" muted loop playsinline autoplay preload="auto" data-animvid="${id}"></video></div>`;
   }
   const anim = opts.anim && files.length > 1;
   const show = anim ? 0 : (opts.frame != null && opts.frame < files.length - 1 ? 0 : files.length - 1);
