@@ -10,6 +10,7 @@ const FIG_IMG = {
   bicycle: ['img/bicycle.webp'],
   russian_twist: ['img/russian_twist.webp'],
   scissor_kicks: ['img/scissor_kicks.webp'],
+  scissor_cross: ['img/scissor_cross.webp'],
   toe_touch: ['img/toe_touch.webp'],
   cross_crunch: ['img/cross_crunch.webp'],
   knee_tuck: ['img/knee_tuck.webp'],
@@ -20,14 +21,19 @@ const FIG_IMG = {
   side_hip_dip: ['img/side_hip_dip.webp']
 };
 
-/* Seamless motion loops (MP4) made with the photo puppet (bilder-ki/puppe/ANLEITUNG.md); russian_twist is still a Krea clip.
+/* Seamless motion loops (MP4) made with the scripts in bilder-ki/puppe/ (see ANLEITUNG.md there).
    vid/<id>.webp = first frame, shown while the video loads. Raise ?v= when a video changes, otherwise phones keep the old file.
    Used where a figure is animated (detail view, player); lists keep the still image. */
 const FIG_VID = {
-  crunch: 'vid/crunch.mp4?v=2',
-  leg_raise: 'vid/leg_raise.mp4?v=2',
-  russian_twist: 'vid/russian_twist.mp4',
-  scissor_kicks: 'vid/scissor_kicks.mp4?v=2',
-  knee_tuck: 'vid/knee_tuck.mp4?v=2',
-  v_up: 'vid/v_up.mp4?v=2'
+  crunch: 'vid/crunch.mp4?v=3',
+  leg_raise: 'vid/leg_raise.mp4?v=3',
+  russian_twist: 'vid/russian_twist.mp4?v=7',
+  scissor_kicks: 'vid/scissor_kicks.mp4?v=3',
+  knee_tuck: 'vid/knee_tuck.mp4?v=3',
+  v_up: 'vid/v_up.mp4?v=3',
+  toe_touch: 'vid/toe_touch.mp4',
+  scissor_cross: 'vid/scissor_cross.mp4',
+  v_sit_hold: 'vid/v_sit_hold.mp4',
+  plank: 'vid/plank.mp4',
+  hollow_hold: 'vid/hollow_hold.mp4'
 };
