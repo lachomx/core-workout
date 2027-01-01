@@ -1,9 +1,7 @@
-/* ===== Hub + machine training =====
-   Hub (start screen): areas Bauch, Rücken, Brust, Schultern, Arme, Beine (+ Finger later).
-   Bauch asks "ohne Maschine" (= the Core Workout screens, view 'home') or "mit Maschine".
-   Machine flow: k-plan (areas, time, count, sets, rest) → k-list (suggested machines) → k-train (sets + rest timer) → k-done.
-   Data: cw_sessions [{id, date, end, sec, areas, items:[{mid, vid, perSide, sets:[{kg, reps, w, done}]}]}],
-         cw_ktrain (running training), cw_kplan (last frame), cw_msettings {mid: {seat, back, …, perSide}}. */
+/* ===== Training with machines and weights =====
+   Start page, areas and suggestions: uebersicht.js and coach.js. Here: k-train (sets + rest timer, cardio with minutes) → k-done, machine sheet, adding.
+   Data: cw_sessions [{id, date, end, sec, areas, items:[{mid, vid, perSide, sets:[{kg, reps, w, done}]}]}] (cardio: sets:[{min, lvl, done}]),
+         cw_ktrain (running training), cw_kplan {minutes, cmin}, cw_msettings {mid: {seat, back, …, perSide}}. */
 
 S.view = 'hub'; S.stack = ['hub'];
 Object.assign(IC, {
@@ -15,8 +13,7 @@ Object.assign(IC, {
 /* pictograms inside sheets start moving as soon as the sheet is drawn */
 const _renderSheet = renderSheet;
 renderSheet = function (fresh) { _renderSheet(fresh); Picto.scan($('#sheets')); };
-S.kplan = Object.assign({ areas: ['back'], minutes: 45, count: 5, sets: 3, rest: 90 }, Store.get('kplan', {}));
-S.klist = Store.get('klist', []);
+S.kplan = Object.assign({ minutes: 60, cmin: 20 }, (k => k.v === 2 ? k : {})(Store.get('kplan', {})), { v: 2 });
 
 const sessions = () => Store.get('sessions', []);
 const msettings = () => Store.get('msettings', {});
@@ -43,54 +40,11 @@ function lastSummary(mid, vid) {
   const work = it.sets.filter(s => !s.w);
   const top = work.reduce((m, s) => Math.max(m, num(s.kg) || 0), 0);
   const days = Math.round((Date.now() - it.date) / 864e5);
-  return t('kLast', { n: work.length, r: work[0] ? work[0].reps : '–', kg: fmtKg(top) + (it.perSide ? ' ' + t('kPerSideS') : ''), d: days === 0 ? t('today') : t('daysAgo', { n: days }) });
+  return t('kLast', { n: work.length, r: work[0] ? work[0].reps : '–', kg: fmtKg(top) + (it.perSide ? ' ' + t('kPerSideS') : ''), d: days === 0 ? t('today') : days === 1 ? t('yesterday') : t('daysAgo', { n: days }) });
 }
 
-/* ---------- suggestion ---------- */
-function secPerExercise(p) { return p.sets * 45 + (p.sets - 1) * p.rest + 90; }
-function countForMinutes(p) { return Math.max(1, Math.min(10, Math.round(p.minutes * 60 / secPerExercise(p)))); }
-function minutesFor(p) { return Math.round(p.count * secPerExercise(p) / 60); }
-function candidates(areas, exclude) {
-  const last = {};
-  sessions().forEach(s => s.items.forEach(i => { last[i.mid] = Math.max(last[i.mid] || 0, s.date); }));
-  const out = [];
-  MACHINES.forEach(m => {
-    if (exclude && exclude.includes(m.id)) return;
-    let best = null;
-    m.vars.forEach(v => { const sc = areaScore(m, v, areas); if (sc >= 2 && (!best || sc > best.sc)) best = { mid: m.id, vid: v.id, sc }; });
-    if (best) {
-      best.area = mainArea(m, mVar(m, best.vid));
-      best.rank = best.sc + (m.ok ? .6 : 0) - (last[m.id] ? Math.max(0, 3 - (Date.now() - last[m.id]) / 864e5 / 3) : 0) + Math.random() * .4;
-      out.push(best);
-    }
-  });
-  return out.sort((a, b) => b.rank - a.rank);
-}
-function suggest(areas, count) {
-  const cand = candidates(areas), by = {}, list = [];
-  areas.forEach(a => { by[a] = cand.filter(c => c.area === a); });
-  let i = 0;
-  while (list.length < count && cand.some(c => !list.find(l => l.mid === c.mid))) {
-    const a = areas[i++ % areas.length];
-    const c = (by[a] || []).find(x => !list.find(l => l.mid === x.mid)) || cand.find(x => !list.find(l => l.mid === x.mid));
-    if (c) list.push({ mid: c.mid, vid: c.vid });
-    if (i > 60) break;
-  }
-  return list;
-}
 function saveKplan() { Store.set('kplan', S.kplan); }
-function saveKlist() { Store.set('klist', S.klist); }
 
-/* ---------- small UI helpers ---------- */
-function kStepper(f, value, label, sub) {
-  return `<div class="stepper-row"><span class="label-blue">${label}${sub ? `<small>${sub}</small>` : ''}</span><div class="stepper">
-    <button data-act="k-step" data-f="${f}" data-d="-1" aria-label="minus">−</button><output>${value}</output>
-    <button data-act="k-step" data-f="${f}" data-d="1" aria-label="plus">+</button></div></div>`;
-}
-function areaMini(a) {
-  const prim = Object.keys(MUSCLE_AREA).filter(k => MUSCLE_AREA[k] === a);
-  return muscleMapPro(prim, [], { legend: false });
-}
 function muscleChips(m, v) {
   const { prim, sec } = varMuscles(m, v), N = MUSCLE_NAMES[I18N.lang] || MUSCLE_NAMES.de;
   return prim.map(x => `<span class="mchip p">${esc(N[x])}</span>`).join('') + sec.map(x => `<span class="mchip s">${esc(N[x])}</span>`).join('');
@@ -99,102 +53,15 @@ const kTop = (title, right) => `<header class="topbar">
     <button class="icon-btn" data-act="back" aria-label="back">${IC.back}</button>
     <h1>${title}</h1>${right || '<span class="icon-btn"></span>'}</header>`;
 
-/* ---------- hub ---------- */
-function renderHub() {
-  const run = Store.get('ktrain', null);
-  const lastBy = {};
-  sessions().forEach(s => s.items.forEach(i => {
-    const m = machineById(i.mid); if (!m) return;
-    const a = mainArea(m, mVar(m, i.vid)); lastBy[a] = Math.max(lastBy[a] || 0, s.date);
-  }));
-  Store.get('log', []).forEach(e => { if (!['kraft', 'dehnen', 'dehnkraft'].includes(e.kind)) lastBy.abs = Math.max(lastBy.abs || 0, e.date); });
-  const ago = a => { if (!lastBy[a]) return t('never'); const d = Math.round((Date.now() - lastBy[a]) / 864e5); return d === 0 ? t('today') : t('daysAgo', { n: d }); };
-  const tiles = AREAS.map(a => `<button class="area-tile" data-act="hub-area" data-v="${a}">
-      <div class="area-map">${areaMini(a)}</div><b>${areaName(a)}</b><span>${ago(a)}</span></button>`).join('');
-  $('#app').innerHTML = `
-  <header class="topbar">
-    <button class="icon-btn" data-act="cal" aria-label="calendar">${IC.cal}</button>
-    <h1>${t('hubTitle')}</h1>
-    <button class="icon-btn" data-act="settings" aria-label="settings">${IC.settings}</button>
-  </header>
-  <main class="home hub">
-    <section class="hero"><h2>${t('hubQ')}</h2><p class="home-sub">${t('hubSub')}</p></section>
-    ${run ? `<button class="resume-card" data-act="k-resume"><b>${t('kResume')}</b><span>${t('kResumeSub', { n: run.items.length, a: run.areas.map(areaName).join(' + ') })}</span>${IC.chev}</button>` : ''}
-    <div class="area-grid">${tiles}
-      <button class="area-tile soon" data-act="hub-finger"><div class="area-map finger">✋</div><b>${t('area_finger')}</b><span>${t('soon')}</span></button>
-      <button class="area-tile multi" data-act="hub-multi"><div class="area-map multi">＋</div><b>${t('hubMulti')}</b><span>${t('hubMultiSub')}</span></button>
-    </div>
-    ${typeof dehnCard === 'function' ? dehnCard() : ''}
-    <button class="custom-card stats-card" data-act="k-stats">
-      <span class="custom-ic">${IC.chart}</span>
-      <span class="lv-info"><b>${t('stats')}</b><span>${t('statsSub')}</span></span>
-      <span class="lv-go">${IC.chev}</span>
-    </button>
-    <div class="home-spacer"></div>
-  </main>`;
-}
-
-/* ---------- step 1: frame ---------- */
-function renderKPlan() {
-  const p = S.kplan;
-  const chips = AREAS.map(a => `<button class="tchip ${p.areas.includes(a) ? 'on' : ''}" data-act="k-area" data-v="${a}">${p.areas.includes(a) ? IC.check : ''}${areaName(a)}</button>`).join('');
-  $('#app').innerHTML = `${kTop(p.areas.length ? p.areas.map(areaName).join(' + ') : t('hubMulti'))}
-  <main class="wiz kplan">
-    <section class="hero"><p class="step-no">1 / 2</p><h2>${t('kPlanTitle')}</h2><p class="home-sub">${t('kPlanSub')}</p></section>
-    <div class="pad"><h4 class="label-blue">${t('kAreas')}</h4><div class="type-chips">${chips}</div>
-      ${kStepper('minutes', p.minutes + ' ' + t('min'), t('time'))}
-      ${kStepper('count', p.count, t('exercises'), t('kApprox', { m: minutesFor(p) }))}
-      ${kStepper('sets', p.sets, t('kSetsPer'))}
-      ${kStepper('rest', fmt(p.rest), t('kRest'))}
-    </div>
-    <div class="home-spacer"></div>
-  </main>
-  <footer class="bottombar"><button class="primary" data-act="k-suggest" ${p.areas.length ? '' : 'disabled'}>${t('kSuggest')}</button></footer>`;
-}
-
-/* ---------- step 2: machine list ---------- */
-function renderKList() {
-  const p = S.kplan;
-  const rows = S.klist.map((it, i) => {
-    const m = machineById(it.mid), v = mVar(m, it.vid), last = lastSummary(it.mid, it.vid);
-    return `<div class="k-row">
-      <button class="k-open" data-act="k-info" data-i="${i}">
-        <div class="thumb sm dark">${pictoSVG(it.mid, it.vid, { thumb: true })}</div>
-        <div class="lib-info"><b>${esc(mName(m))}${m.ok ? '' : ' <em class="unconf">?</em>'}</b><span>${esc(varText(v).n)}</span>
-          <span class="mchips">${muscleChips(m, v)}</span>${last ? `<span class="k-last">${esc(last)}</span>` : ''}</div>
-      </button>
-      <div class="k-row-btns">
-        <button data-act="k-swap" data-i="${i}" aria-label="swap">${IC.swap}</button>
-        <button data-act="k-up" data-i="${i}" aria-label="up" ${i ? '' : 'disabled'}>${IC.up}</button>
-        <button data-act="k-del" data-i="${i}" aria-label="remove">${IC.x}</button>
-      </div></div>`;
-  }).join('');
-  $('#app').innerHTML = `${kTop(t('kListTitle'))}
-  <main class="wiz klist">
-    <section class="hero"><p class="step-no">2 / 2</p><h2>${t('kListH')}</h2>
-      <p class="home-sub">${t('kListSub', { n: S.klist.length, s: p.sets, m: minutesFor(Object.assign({}, p, { count: S.klist.length })) })}</p></section>
-    <div class="k-list">${rows || `<p class="saved-empty">${t('kEmpty')}</p>`}</div>
-    <button class="add-btn" data-act="k-add">${t('kAdd')}</button>
-    <p class="muted k-note">${t('kUnconf')}</p>
-    <div class="home-spacer"></div>
-  </main>
-  <footer class="bottombar"><button class="primary" data-act="k-start" ${S.klist.length ? '' : 'disabled'}>${t('kStart')}</button></footer>`;
-}
-
 /* ---------- training ---------- */
 function newSets(mid, vid, n) {
-  const last = lastItem(mid, vid);
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const l = last && last.sets[i];
-    out.push({ kg: l ? l.kg : '', reps: l ? l.reps : 10, w: l ? !!l.w : false, done: false });
-  }
-  return out;
+  if (machineById(mid).cardio) { const l = lastItem(mid); return [{ min: '', goal: S.kplan.cmin || 20, lvl: l && l.sets[0] ? l.sets[0].lvl : '', done: false }]; }
+  return Coach.planSets(coachCtx(), mid, vid, n).sets.map(x => Object.assign(x, { g: x.reps }));      // g = target, the coach compares it with what was done
 }
 function startTraining() {
-  const p = S.kplan;
-  const run = { start: Date.now(), areas: p.areas.slice(), rest: p.rest, cur: 0, restEnd: 0,
-    items: S.klist.map(it => ({ mid: it.mid, vid: it.vid, perSide: !!(msGet(it.mid).perSide ?? machineById(it.mid).plates === 'side'), sets: newSets(it.mid, it.vid, p.sets) })) };
+  const areas = [...new Set(S.av.list.map(i => { const m = machineById(i.mid); return mainArea(m, mVar(m, i.vid)); }))], ctx = coachCtx();
+  const run = { start: Date.now(), areas, rest: (Coach.GOALS[ctx.goal] || Coach.GOALS.muscle).rest, cur: 0, restEnd: 0,
+    items: S.av.list.map(it => ({ mid: it.mid, vid: it.vid, why: machineById(it.mid).cardio ? '' : Coach.planSets(ctx, it.mid, it.vid, 3).why, perSide: !!(msGet(it.mid).perSide ?? machineById(it.mid).plates === 'side'), sets: newSets(it.mid, it.vid, 3) })) };
   Store.set('ktrain', run);
   try { Player.sound.unlock(); Player.sound.wake(); } catch (e) { }
   S.stack = ['hub', 'k-train']; S.view = 'k-train';
@@ -218,24 +85,24 @@ function renderKTrain() {
         <input inputmode="numeric" data-kin="reps" data-i="${i}" value="${esc(s.reps)}"><button data-act="k-inc" data-i="${i}" data-f="reps" data-d="1">+</button></div>
       <button class="set-ok" data-act="k-done-set" data-i="${i}" aria-label="done">${IC.check}</button>
     </div>`).join('');
-  const last = lastSummary(it.mid, it.vid), isLast = r.cur === r.items.length - 1;
+  const last = m.cardio ? '' : lastSummary(it.mid, it.vid), isLast = r.cur === r.items.length - 1;
   $('#app').innerHTML = `${kTop(t('exerciseN', { n: r.cur + 1, t: r.items.length }), `<button class="link-btn" data-act="k-finish">${t('kEnd')}</button>`)}
   <main class="ktrain">
     <div class="kdots">${dots}</div>
-    <button class="k-pic" data-act="k-info-cur">${pictoSVG(it.mid, it.vid, { anim: true })}<span class="k-help">${IC.info}</span></button>
+    <button class="k-pic" data-act="k-info-cur">${gymMedia(it.mid, it.vid, { anim: true })}<span class="k-help">${IC.info}</span></button>
     <div class="pad">
       <h2 class="k-name">${esc(mName(m))}</h2>
       <p class="k-var">${esc(varText(v).n)}${varText(v).n && v.side ? ' · ' + t('kEachSide') : ''}</p>
       <div class="mchips">${muscleChips(m, v)}</div>
       ${setup ? `<p class="k-setup" data-act="k-info-cur">${setup}</p>` : (m.setup && m.setup.length ? `<button class="k-setup add" data-act="k-info-cur">${t('kSetupAdd')}</button>` : '')}
-      ${last ? `<p class="k-last big">${esc(last)}</p>` : ''}
-      <div class="set-head"><span>${t('kSet')}</span><span>${m.assist ? t('kAssistS') + ' ' : ''}${t('kKg')}${it.perSide ? ' · ' + t('kPerSideS') : ''}</span><span>${t('kReps')}</span><span></span></div>
+      ${last ? `<p class="k-last big">${esc(last)}</p>` : ''}${it.why && it.why !== 'new' ? `<p class="k-why">${t('why_' + it.why)}</p>` : ''}
+      ${m.cardio ? cardioBox(it) : `      <div class="set-head"><span>${t('kSet')}</span><span>${m.assist ? t('kAssistS') + ' ' : ''}${t('kKg')}${it.perSide ? ' · ' + t('kPerSideS') : ''}</span><span>${t('kReps')}</span><span></span></div>
       <div class="sets">${sets}</div>
       <div class="set-tools">
         <button class="ghost sm" data-act="k-addset">${t('kAddSet')}</button>
         <label class="toggle-row inline"><span>${t('kPerSide')}</span><input type="checkbox" data-kin="perSide" ${it.perSide ? 'checked' : ''}><i></i></label>
       </div>
-      <p class="muted k-hint">${m.assist ? t('kAssistHint') + ' ' : ''}${t('kWarmHint')}</p>
+      <p class="muted k-hint">${m.assist ? t('kAssistHint') + ' ' : ''}${t('kWarmHint')}</p>`}
     </div>
     <div class="home-spacer tall"></div>
   </main>
@@ -245,8 +112,25 @@ function renderKTrain() {
   </footer>
   <div id="k-rest"></div>`;
   Picto.scan($('#app'));
-  restTick();
+  restTick(); cTick();
 }
+
+/* ---------- cardio: a clock that counts up (Date.now based), minutes and level ---------- */
+const cMs = it => (it.acc || 0) + (it.t0 ? Date.now() - it.t0 : 0);
+function cardioBox(it) {
+  const s = it.sets[0];
+  return `<div class="cardio ${s.done ? 'done' : ''}"><b class="c-time" id="c-time">${fmt(cMs(it) / 1000)}</b><span class="muted">${t('cOf', { m: s.goal })}</span><div class="c-bar"><i style="width:${Math.min(100, cMs(it) / 600 / s.goal)}%"></i></div>
+    <div class="c-btns"><button class="secondary" data-act="c-run">${it.t0 ? t('cPause') : t('cGo')}</button><button class="secondary" data-act="c-done" ${s.done ? 'disabled' : ''}>${t('cDone')}</button></div>
+    <div class="dgrid"><label class="dfield"><span>${t('cMin')}</span><input inputmode="numeric" data-kin="cmin" value="${esc(s.min)}" placeholder="${s.goal}"></label><label class="dfield"><span>${t('cLvl')}</span><input inputmode="decimal" data-kin="lvl" value="${esc(s.lvl ?? '')}" placeholder="–"></label></div></div>`;
+}
+let cTimer = null;
+function cTick() {
+  clearTimeout(cTimer); const r = run(), el = $('#c-time'); if (!r || !el) return;
+  const it = r.items[r.cur]; if (!it.t0) return;
+  el.textContent = fmt(cMs(it) / 1000); const bar = $('.c-bar i'); if (bar) bar.style.width = Math.min(100, cMs(it) / 600 / it.sets[0].goal) + '%';
+  cTimer = setTimeout(cTick, 500);
+}
+function cStop(it) { if (it.t0) { it.acc = cMs(it); it.t0 = 0; } }
 
 /* ---------- rest timer (Date.now based, survives background) ---------- */
 let restTimer = null, restLastSec = -1;
@@ -286,7 +170,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 function finishTraining() {
   const r = run(); if (!r) return;
-  const items = r.items.map(it => Object.assign({}, it, { sets: it.sets.filter(s => s.done && num(s.reps)) })).filter(it => it.sets.length);
+  const items = r.items.map(it => ({ mid: it.mid, vid: it.vid, perSide: it.perSide, sets: it.sets.filter(s => s.done && (machineById(it.mid).cardio ? num(s.min) : num(s.reps))).map(({ g, goal, ...s }) => s) })).filter(it => it.sets.length);
   clearTimeout(restTimer);
   Store.set('ktrain', null);
   try { Player.sound.sleep(); } catch (e) { }
@@ -300,7 +184,7 @@ function finishTraining() {
   const ses = { id: r.start, date: r.start, end: now, sec: Math.round((now - r.start) / 1000), areas: r.areas, items };
   Store.set('sessions', [ses, ...sessions()].slice(0, 2000));
   const log = Store.get('log', []);
-  log.unshift({ date: r.start, sec: ses.sec, done: items.length, n: r.items.length, level: 'k', kind: 'kraft', name: r.areas.map(areaName).join(' + ') });
+  log.unshift({ date: r.start, sec: ses.sec, done: items.length, n: r.items.length, level: 'k', kind: 'kraft', name: r.areas.length > 2 ? t('todayWhole') : r.areas.map(areaName).join(' + ') });
   Store.set('log', log.slice(0, 1000));
   S.kdone = { ses, prevBest };
   S.stack = ['hub', 'k-done']; S.view = 'k-done';
@@ -317,10 +201,10 @@ function renderKDone() {
     const work = it.sets.filter(s => !s.w);
     let best = null;
     // assisted machines (more kg = easier) give no volume and no "new best"
-    work.forEach(s => { nsets++; if (m.assist) return; const e = e1rm(kgEff(s, it.perSide), num(s.reps)); vol += kgEff(s, it.perSide) * num(s.reps); if (!best || e > best.e) best = { e, s }; });
+    work.forEach(s => { nsets++; if (m.assist || m.cardio) return; const e = e1rm(kgEff(s, it.perSide), num(s.reps)); vol += kgEff(s, it.perSide) * num(s.reps); if (!best || e > best.e) best = { e, s }; });
     const pr = best && prevBest[it.mid + ':' + it.vid] != null && best.e > prevBest[it.mid + ':' + it.vid] + .01;
-    return `<div class="done-row"><div class="thumb xs dark">${pictoSVG(it.mid, it.vid, { thumb: true })}</div>
-      <div class="lib-info"><b>${esc(mName(m))}</b><span>${it.sets.map(s => (s.w ? 'W ' : '') + (s.kg || 0) + '×' + s.reps).join(' · ')}</span></div>
+    return `<div class="done-row"><div class="thumb xs">${gymMedia(it.mid, it.vid, { thumb: true })}</div>
+      <div class="lib-info"><b>${esc(mName(m))}</b><span>${m.cardio ? it.sets[0].min + ' min' + (it.sets[0].lvl ? ' · ' + t('cLvl') + ' ' + esc(it.sets[0].lvl) : '') : it.sets.map(s => (s.w ? 'W ' : '') + (s.kg || 0) + '×' + s.reps).join(' · ')}</span></div>
       ${pr ? `<span class="pr">${t('kPR')}</span>` : ''}</div>`;
   }).join('');
   $('#app').innerHTML = `<header class="topbar"><span class="icon-btn"></span><h1>${t('finishTitle')}</h1><span class="icon-btn"></span></header>
@@ -329,7 +213,7 @@ function renderKDone() {
     <div class="done-list">${rows}</div>
     <div class="home-spacer tall"></div>
   </main>
-  <footer class="bottombar"><button class="primary" data-act="k-home">${t('kDoneBtn')}</button></footer>`;
+  <footer class="bottombar solo"><button class="primary" data-act="k-home">${t('kDoneBtn')}</button></footer>`;
 }
 
 /* ---------- machine sheet (info, variants, muscles, own settings) ---------- */
@@ -342,7 +226,7 @@ SHEETS.machine = sh => {
     <div class="sheet-head"><h3>${esc(mName(m))}</h3></div>
     <div class="sheet-scroll">
       <p class="sticker-name">${esc(m.sticker)}${m.brand ? ' · ' + esc(m.brand) : ''}${m.ok ? '' : ` · <em class="unconf">${t('kNoPhoto')}</em>`}</p>
-      <div class="k-pic in-sheet">${pictoSVG(m.id, v.id, { anim: true })}</div>
+      <div class="k-pic in-sheet">${gymMedia(m.id, v.id, { anim: true })}</div>
       ${vchips}
       <h4 class="label-blue mt">${t('howto')}</h4><ol class="howto">${L.i.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
       ${tipsBlock(L)}
@@ -354,71 +238,29 @@ SHEETS.machine = sh => {
     <div class="sheet-foot"><button class="primary block" data-act="close">${t('close')}</button></div>`;
 };
 SHEETS.kadd = () => {
-  const p = S.kplan, inList = S.klist.map(x => x.mid);
-  const f = S.kaddArea || 'sel';
-  const areas = f === 'sel' ? p.areas : f === 'all' ? AREAS : [f];
-  const list = MACHINES.filter(m => m.vars.some(v => areaScore(m, v, areas) >= 2)).map(m => {
+  const inList = S.av.list.map(x => x.mid);
+  const f = S.kaddArea || 'all';
+  const areas = f === 'all' ? AREAS : [f];
+  const list = MACHINES.filter(m => !m.off && !m.cardio && m.vars.some(v => areaScore(m, v, areas) >= 2)).map(m => {
     const v = m.vars.find(x => areaScore(m, x, areas) >= 2) || m.vars[0], on = inList.includes(m.id);
-    return `<div class="lib-row"><div class="thumb xs dark">${pictoSVG(m.id, v.id, { thumb: true })}</div>
+    return `<div class="lib-row"><div class="thumb xs">${gymMedia(m.id, v.id, { thumb: true })}</div>
       <div class="lib-info"><b>${esc(mName(m))}${m.ok ? '' : ' <em class="unconf">?</em>'}</b><span class="mchips">${muscleChips(m, v)}</span></div>
       ${on ? `<span class="muted">${IC.check}</span>` : `<button class="add-round" data-act="k-add-one" data-mid="${m.id}" data-vid="${v.id}" aria-label="add">${IC.plus}</button>`}</div>`;
   }).join('');
   const chip = (k, l) => `<button class="${f === k ? 'on' : ''}" data-act="k-add-area" data-v="${k}">${l}</button>`;
   return `<div class="grabber"></div><div class="sheet-head"><h3>${t('kAddTitle')}</h3></div>
-    <div class="sheet-scroll"><div class="cat-chips">${chip('sel', t('kSelected'))}${chip('all', t('catAll'))}${AREAS.map(a => chip(a, areaName(a))).join('')}</div>
+    <div class="sheet-scroll"><div class="cat-chips">${chip('all', t('catAll'))}${AREAS.map(a => chip(a, areaName(a))).join('')}</div>
     <div class="lib-list">${list}</div></div>
     <div class="sheet-foot"><button class="primary block" data-act="close">${t('close')}</button></div>`;
 };
-SHEETS.bauch = () => `<div class="grabber"></div><div class="sheet-head"><h3>${t('area_abs')}</h3></div>
-  <div class="sheet-scroll"><p class="home-sub">${t('bauchQ')}</p>
-    <button class="mode-card" data-act="bauch-free"><span class="mode-ic">${IC.mat}</span><span class="lv-info"><b>${t('bauchFree')}</b><span>${t('bauchFreeSub')}</span></span>${IC.chev}</button>
-    <button class="mode-card" data-act="bauch-machine"><span class="mode-ic dark">${pictoSVG('abdominal_crunch', 'std', { thumb: true })}</span><span class="lv-info"><b>${t('bauchMachine')}</b><span>${t('bauchMachineSub')}</span></span>${IC.chev}</button>
-  </div>
-  <div class="sheet-foot"><button class="primary block" data-act="close">${t('close')}</button></div>`;
-
 /* ---------- actions ---------- */
-function kGoPlan(areas) {
-  S.kplan.areas = areas; S.kplan.count = countForMinutes(S.kplan); saveKplan();
-  go('k-plan');
-}
 function curIt() { const r = run(); return r && r.items[r.cur]; }
 Object.assign(ACT, {
-  'hub-area': el => { const a = el.dataset.v; if (a === 'abs') openSheet({ type: 'bauch' }); else kGoPlan([a]); },
-  'hub-multi': () => kGoPlan([]),
-  'hub-finger': () => toast(t('fingerSoon')),
-  'bauch-free': () => { closeSheet(); go('home'); },
-  'bauch-machine': () => { closeSheet(); kGoPlan(['abs']); },
-  'k-area': el => {
-    const a = el.dataset.v, ar = S.kplan.areas;
-    S.kplan.areas = ar.includes(a) ? ar.filter(x => x !== a) : [...ar, a];
-    saveKplan(); renderKPlan();
-  },
-  'k-step': el => {
-    const p = S.kplan, d = +el.dataset.d, f = el.dataset.f;
-    const lim = { minutes: [10, 150, 5], count: [1, 12, 1], sets: [1, 8, 1], rest: [15, 300, 15] }[f];
-    p[f] = Math.max(lim[0], Math.min(lim[1], p[f] + d * lim[2]));
-    if (f === 'minutes' || f === 'sets' || f === 'rest') p.count = countForMinutes(p);
-    if (f === 'count') p.minutes = Math.max(10, Math.round(minutesFor(p) / 5) * 5);
-    saveKplan(); renderKPlan();
-  },
-  'k-suggest': () => { S.klist = suggest(S.kplan.areas, S.kplan.count); saveKlist(); go('k-list'); },
-  'k-swap': el => {
-    const i = +el.dataset.i, cur = S.klist[i];
-    const c = candidates(S.kplan.areas, S.klist.map(x => x.mid))[0];
-    if (!c) { toast(t('kNoAlt')); return; }
-    S.klist[i] = { mid: c.mid, vid: c.vid }; saveKlist(); renderKList();
-    toast(t('kSwapped', { a: mName(machineById(cur.mid)), b: mName(machineById(c.mid)) }));
-  },
-  'k-up': el => { const i = +el.dataset.i; if (i < 1) return; const l = S.klist; [l[i - 1], l[i]] = [l[i], l[i - 1]]; saveKlist(); renderKList(); },
-  'k-del': el => { S.klist.splice(+el.dataset.i, 1); saveKlist(); renderKList(); },
-  'k-add': () => { S.kaddArea = 'sel'; openSheet({ type: 'kadd' }); },
   'k-add-area': el => { S.kaddArea = el.dataset.v; renderSheet(false); },
-  'k-add-one': el => { S.klist.push({ mid: el.dataset.mid, vid: el.dataset.vid }); saveKlist(); renderKList(); renderSheet(false); toast(t('added', { n: mName(machineById(el.dataset.mid)) })); },
-  'k-info': el => { const it = S.klist[+el.dataset.i]; openSheet({ type: 'machine', mid: it.mid, vid: it.vid, ctx: 'list', idx: +el.dataset.i }); },
   'k-info-cur': () => { const r = run(), it = r.items[r.cur]; openSheet({ type: 'machine', mid: it.mid, vid: it.vid, ctx: 'train', onClose: () => renderKTrain() }); },
   'k-var': el => {
     const sh = S.sheet; sh.vid = el.dataset.v;
-    if (sh.ctx === 'list') { S.klist[sh.idx].vid = sh.vid; saveKlist(); renderKList(); }
+    if (sh.ctx === 'list') { S.av.list[sh.idx].vid = sh.vid; renderArea(); }
     if (sh.ctx === 'train') {
       const r = run(), it = r.items[r.cur];
       if (it.vid !== sh.vid) { it.vid = sh.vid; if (!it.sets.some(s => s.done)) it.sets = newSets(it.mid, it.vid, it.sets.length); saveRun(r); }
@@ -452,13 +294,19 @@ Object.assign(ACT, {
     s.done = !s.done;
     if (s.done) {
       const nx = it.sets[i + 1];
-      if (nx && !nx.done && nx.kg === '' && s.kg !== '') { nx.kg = s.kg; nx.reps = s.reps; }
+      if (nx && !nx.done && nx.kg === '' && s.kg !== '') nx.kg = s.w ? '' : s.kg;
+      else if (nx && !nx.done && !s.w && s.g) {            // far from the target: the coach adapts the next set
+        const c = Coach.nextSet(s, nx, s.g, machineById(it.mid).assist);
+        if (c && String(c.kg) !== String(nx.kg)) { nx.kg = String(c.kg); toast(t('nextKg', { kg: fmtKg(c.kg) })); }
+      }
       saveRun(r);
       const more = it.sets.some(x => !x.done) || r.cur < r.items.length - 1;
       renderKTrain();
       if (more) startRest(run());
     } else { saveRun(r); renderKTrain(); }
   },
+  'c-run': () => { try { Player.sound.unlock(); Player.sound.wake(); } catch (e) { } const r = run(), it = r.items[r.cur]; if (it.t0) cStop(it); else it.t0 = Date.now(); saveRun(r); renderKTrain(); },
+  'c-done': () => { const r = run(), it = r.items[r.cur], s = it.sets[0]; cStop(it); if (!num(s.min)) s.min = Math.round(cMs(it) / 6e4) || s.goal; s.done = true; saveRun(r); renderKTrain(); },
   'k-rest-adj': el => { const r = run(); r.restEnd = Math.max(Date.now() + 1000, r.restEnd + (+el.dataset.d) * 1000); r.restTotal = Math.max(r.restTotal || r.rest, Math.ceil((r.restEnd - Date.now()) / 1000)); saveRun(r); restTick(); },
   'k-rest-skip': () => { const r = run(); r.restEnd = 0; saveRun(r); $('#k-rest').innerHTML = ''; clearTimeout(restTimer); },
   'k-finish': () => {
@@ -478,6 +326,9 @@ document.addEventListener('input', ev => {
     const r = run(); if (!r) return;
     r.items[r.cur].sets[+el.dataset.i][k] = k === 'reps' ? (num(el.value) ?? '') : el.value.replace(/[^0-9.,]/g, '');
     saveRun(r);
+  } else if (k === 'cmin' || k === 'lvl') {
+    const r = run(); if (!r) return; const s = r.items[r.cur].sets[0]; s[k === 'cmin' ? 'min' : 'lvl'] = k === 'cmin' ? (num(el.value) ?? '') : el.value.slice(0, 8);
+    if (k === 'cmin') s.done = !!num(s.min); saveRun(r);
   } else if (k === 'ms') msSet(el.dataset.mid, el.dataset.k, el.value.trim());
 });
 document.addEventListener('change', ev => {
@@ -487,4 +338,4 @@ document.addEventListener('change', ev => {
   }
 });
 
-Object.assign(KVIEWS, { hub: renderHub, 'k-plan': renderKPlan, 'k-list': renderKList, 'k-train': renderKTrain, 'k-done': renderKDone });
+Object.assign(KVIEWS, { 'k-train': renderKTrain, 'k-done': renderKDone });

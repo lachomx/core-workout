@@ -154,7 +154,7 @@ function t(key, vars) {
 Object.assign(STR.de, {
   hubTitle: 'Training', hubQ: 'Was trainierst du heute?', hubSub: 'Wähle einen Bereich. Bauch geht mit oder ohne Maschine.',
   area_abs: 'Bauch', area_back: 'Rücken', area_chest: 'Brust', area_shoulders: 'Schultern', area_arms: 'Arme', area_legs: 'Beine', area_finger: 'Finger',
-  never: 'noch nie', today: 'heute', daysAgo: 'vor {n} Tagen', soon: 'kommt bald', fingerSoon: 'Das Fingertraining kommt als Nächstes in diese App.',
+  never: 'noch nie', today: 'heute', yesterday: 'gestern', daysAgo: 'vor {n} Tagen', soon: 'kommt bald', fingerSoon: 'Das Fingertraining kommt als Nächstes in diese App.',
   hubMulti: 'Mehrere Bereiche', hubMultiSub: 'z. B. Rücken + Arme',
   stats: 'Statistik', statsSub: 'Deine Entwicklung pro Bereich und Gerät',
   kResume: 'Training fortsetzen', kResumeSub: '{n} Geräte · {a}',
@@ -196,7 +196,7 @@ Object.assign(STR.de, {
 Object.assign(STR.ko, {
   hubTitle: '트레이닝', hubQ: '오늘은 어디를 운동할까요?', hubSub: '부위를 고르세요. 복근은 기구 없이도, 기구로도 할 수 있어요.',
   area_abs: '복근', area_back: '등', area_chest: '가슴', area_shoulders: '어깨', area_arms: '팔', area_legs: '하체', area_finger: '손가락',
-  never: '아직 없음', today: '오늘', daysAgo: '{n}일 전', soon: '곧 추가', fingerSoon: '손가락 트레이닝은 다음에 이 앱에 들어와요.',
+  never: '아직 없음', today: '오늘', yesterday: '어제', daysAgo: '{n}일 전', soon: '곧 추가', fingerSoon: '손가락 트레이닝은 다음에 이 앱에 들어와요.',
   hubMulti: '여러 부위', hubMultiSub: '예: 등 + 팔',
   stats: '통계', statsSub: '부위·기구별 성장 기록',
   kResume: '운동 이어 하기', kResumeSub: '기구 {n}개 · {a}',

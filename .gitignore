@@ -13,6 +13,7 @@
 !/voice/
 !/sw.js
 !/tests/
+!/finger/
 # only the challenge push files of supabase/ (a local supabase/ folder may hold secrets)
 !/supabase/
 /supabase/*

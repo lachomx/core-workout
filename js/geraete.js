@@ -1,5 +1,5 @@
 /* ===== Machines (gym training) =====
-   Catalogue of the machines in Aron's gym (Fitness First Trier). `ok: true` = confirmed by a photo of the machine.
+   Catalogue of the machines in the gym. `ok: true` = confirmed by a photo of the machine.
    Every machine has 1–4 variants (how to train on it) with how-to (i) and tips (t) in DE + KO.
    Muscles: prim = main muscles (red on the map), sec = helper muscles (pink). A variant may override them.
    Pictograms are own animated SVGs in the style of the machine stickers (white figure, red dashed motion arc,
@@ -247,7 +247,7 @@ const MACHINES = [
         ko: { n: '페이스 풀', i: ['도르래는 머리 높이, 엄지가 뒤를 향하게 로프를 잡아요.', '한 걸음 뒤로, 팔을 펴요.', '팔꿈치를 높이·바깥으로 하며 얼굴 쪽으로 당기고 천천히 돌아가요.'], t: ['자세와 뒤쪽 어깨에 좋아요.', '가벼운 무게로.', '끝에서 견갑골을 모아요.'] } }
     ]
   },
-  /* ----- added 09.12.2026 from Aron's photos (Fitness First Trier Zentrum) ----- */
+  /* ----- added 09.12.2026 from photos ----- */
   {
     id: 'lat_machine', sticker: 'LAT MACHINE', brand: 'Technogym', ok: true,
     de: { n: 'Latzug mit Stange (Lat Machine)' }, ko: { n: '랫 풀다운 (바)' },
@@ -387,8 +387,8 @@ function mainArea(m, v) { return MUSCLE_AREA[varMuscles(m, v).prim[0]]; }
 
 /* ---------- muscle map in the sticker style (dark panel, red = main, pink = helper) ---------- */
 function muscleMapPro(prim, sec, opt) {
-  const col = k => prim.includes(k) ? '#e5482f' : sec.includes(k) ? '#f4a49a' : '#e9e9ea';
-  const B = '#e9e9ea';
+  const col = k => prim.includes(k) ? 'var(--accent)' : sec.includes(k) ? 'var(--accent-mid)' : 'var(--line)';
+  const B = 'var(--line)';
   // one half of the body (x 0–60); the other half is mirrored
   const half = back => `
     <ellipse cx="60" cy="19" rx="11" ry="14" fill="${B}"/>
@@ -418,12 +418,12 @@ function muscleMapPro(prim, sec, opt) {
     <path d="M23 86 L32 88 L26 120 L18 118Z" fill="${col('forearms')}"/>
     <ellipse cx="20" cy="126" rx="4" ry="6" fill="${B}"/>
     <path d="M44 234 L53 234 L55 244 L42 244Z" fill="${B}"/>`;
-  const body = (x, back) => `<g transform="translate(${x},6)" stroke="#1c1c1e" stroke-width="1.3" stroke-linejoin="round">
+  const body = (x, back) => `<g transform="translate(${x},6)" stroke="var(--card)" stroke-width="1.3" stroke-linejoin="round">
       ${half(back)}<g transform="translate(120,0) scale(-1,1)">${half(back)}</g></g>`;
-  const legend = opt && opt.legend === false ? '' : `<g font-size="9" fill="#bdbdc2" font-family="inherit">
-      <circle cx="16" cy="258" r="4" fill="#e5482f"/><text x="24" y="261">${esc(t('mPrim'))}</text>
-      <circle cx="120" cy="258" r="4" fill="#f4a49a"/><text x="128" y="261">${esc(t('mSec'))}</text></g>`;
-  return `<svg viewBox="0 0 260 268" class="muscle-pro" aria-hidden="true"><rect width="260" height="268" rx="18" fill="#1c1c1e"/>
+  const legend = opt && opt.legend === false ? '' : `<g font-size="9" fill="var(--muted)" font-family="inherit">
+      <circle cx="16" cy="258" r="4" fill="var(--accent)"/><text x="24" y="261">${esc(t('mPrim'))}</text>
+      <circle cx="120" cy="258" r="4" fill="var(--accent-mid)"/><text x="128" y="261">${esc(t('mSec'))}</text></g>`;
+  return `<svg viewBox="0 0 260 268" class="muscle-pro" aria-hidden="true"><rect width="260" height="268" rx="18" fill="var(--card)"/>
     ${body(6, true)}${body(134, false)}${legend}</svg>`;
 }
 

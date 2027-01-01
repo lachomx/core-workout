@@ -9,7 +9,7 @@ const CH = ChallengeCore;
 /* Web Push public key (VAPID, public by design; the private key is a Supabase secret). Empty = only the in-app reminder. Setup: supabase/challenge-push.md */
 const PUSH_PUBLIC_KEY = 'BJtwOdDUXkgsiQnYvNyfrC6y7M_LqRegI8XO8lAcKENuA_ar90sUb_4KqKaS9G4txIiTW3jySG61ebEMnk92XsY';
 const REMIND_HOUR = 18;
-const CH_COLORS = ['#ff6a00', '#e5303f', '#8b5cf6', '#0ea5e9'];
+const CH_COLORS = ['#c8642b', '#a33440', '#3f6f5a', '#8a6a2f'];
 
 const challenges = () => Store.get('challenges', []);
 const chRemind = () => Object.assign({ on: true, local: '' }, Store.get('chremind', {}));
@@ -41,8 +41,8 @@ function chCard() {
 const _hubView = KVIEWS.hub;
 KVIEWS.hub = function () {
   _hubView();
-  const anchor = $('.stats-card');
-  if (anchor) anchor.insertAdjacentHTML('beforebegin', chCard());
+  const anchor = $('.hub-more');
+  if (anchor) anchor.insertAdjacentHTML('beforeend', chCard());
 };
 
 /* ---------- challenge page ---------- */

@@ -44,16 +44,6 @@ function dSession(s, w, wl) {
 /* eccentric progression (R15/R16, Marusic 2020) */
 const dNordic = wk => wk <= 1 ? '2 × 5' : wk === 2 ? '2 × 6' : wk === 3 ? '3 × 6' : '3 × 8';
 
-/* hub card */
-function dehnCard() {
-  const s = dState(), w = dWeek(s);
-  const sub = !w ? t('dCardNew') : w.upkeep ? t('dCardUpkeep') : t('dCardWeek', { n: w.n, of: DEHN_WEEKS });
-  return `<button class="custom-card dehn-card" data-act="d-open">
-      <span class="custom-ic">${figureSVG('hs_strap', { thumb: true })}</span>
-      <span class="lv-info"><b>${t('dTitle')}</b><span>${sub}</span></span>
-      <span class="lv-go">${IC.chev}</span></button>`;
-}
-
 function dBar(v, goal) { return `<span class="dbar"><i style="width:${Math.min(100, Math.round(v / goal * 100))}%"></i></span>`; }
 
 function renderDehnen() {
@@ -61,13 +51,12 @@ function renderDehnen() {
   const top = `<header class="topbar"><button class="icon-btn" data-act="back" aria-label="back">${IC.back}</button><h1>${t('dTitle')}</h1>
     <button class="icon-btn" data-act="d-info" aria-label="info"><span class="dinfo-btn">i</span></button></header>`;
   if (!w) {
-    $('#app').innerHTML = `${top}<main class="home pad dehn">
+    $('#app').innerHTML = `${top}<main class="area dehn"><div class="area-hero">${tilePic(TILES.find(x => x.k === 'stretch'))}</div><div class="area-in">
       <section class="hero"><h2>${t('dStartH')}</h2><p class="home-sub">${t('dStartSub')}</p></section>
       <div class="dbox">${['dB_A', 'dB_B', 'dB_C', 'dB_DE', 'dB_T'].map(k => `<p>${t(k)}</p>`).join('')}</div>
       <button class="secondary block mt" data-act="d-sitz">${t('dSitzBtn')}</button>
       <p class="muted">${t('dSafety')}</p>
-      <button class="primary block" data-act="d-begin">${t('dStartBtn')}</button>
-      <div class="home-spacer"></div></main>`;
+      </div><div class="bottom-spacer"></div></main><footer class="bottombar solo"><button class="primary" data-act="d-begin">${t('dStartBtn')}</button></footer>`;
     return;
   }
   const wl = dWeekLog(w), ses = dSession(s, w, wl);
@@ -82,9 +71,9 @@ function renderDehnen() {
     return `<div class="cal-entry"><div><b>${new Date(x.date).toLocaleDateString(I18N.lang === 'ko' ? 'ko-KR' : 'de-DE', { day: 'numeric', month: 'short', year: 'numeric' })}</b>
       <span>${t('dAct')} L ${x.aL ?? '–'}°${d(x.aL, b.aL)} · R ${x.aR ?? '–'}°${d(x.aR, b.aR)}</span>
       <span>${t('dPas')} L ${x.pL ?? '–'}°${d(x.pL, b.pL)} · R ${x.pR ?? '–'}°${d(x.pR, b.pR)}${x.slump ? ' · Slump ' + t(x.slump === 'pos' ? 'dPos' : 'dNeg') : ''}</span></div>
-      <button class="link" data-act="d-test-del" data-i="${i}">${IC.x}</button></div>`;
+      <button class="link" data-act="d-test-del" data-i="${i}" aria-label="${t('remove')}">${IC.x}</button></div>`;
   }).join('') : `<p class="muted">${t('dNoTests')}</p>`;
-  $('#app').innerHTML = `${top}<main class="home pad dehn">
+  $('#app').innerHTML = `${top}<main class="area dehn"><div class="area-hero">${tilePic(TILES.find(x => x.k === 'stretch'))}</div><div class="area-in">
     <section class="hero"><h2>${w.upkeep ? t('dUpkeepH') : t('dWeekH', { n: w.n, of: DEHN_WEEKS })}</h2>
       <p class="home-sub">${w.upkeep ? t('dUpkeepSub') : t('dWeekSub')}</p></section>
     <div class="dweeks">${Array.from({ length: DEHN_WEEKS }, (_, i) => `<i class="${i + 1 < w.n ? 'past' : i + 1 === w.n ? 'now' : ''}"></i>`).join('')}</div>
@@ -96,7 +85,6 @@ function renderDehnen() {
     <h4 class="label-blue mt">${t('dToday', { n: wl.stretch + 1 })}</h4>
     <p class="muted">${t(ses.pnf ? 'dTodayPnf' : 'dTodayStatic')}${ses.sliders ? ' ' + t('dTodaySl') : ''} · ${t('dApprox', { m: Math.round(total / 60) })}</p>
     <div class="lib-list">${rows}</div>
-    <button class="primary block mt" data-act="d-go">${t('dGo')}</button>
     <p class="muted dsafe">${t('dSafety')}</p>
     <button class="secondary block mt" data-act="d-sitz">${t('dSitzBtn')}</button>
 
@@ -116,7 +104,7 @@ function renderDehnen() {
 
     <label class="toggle-row"><span>${t('dExtra')}</span><input type="checkbox" data-dset="extra" ${s.extra ? 'checked' : ''}><i></i></label>
     <button class="link dreset" data-act="d-reset">${t('dReset')}</button>
-    <div class="home-spacer"></div></main>`;
+    </div><div class="bottom-spacer"></div></main><footer class="bottombar solo"><button class="primary" data-act="d-go">${t('dGo')}</button></footer>`;
 }
 
 SHEETS.dtest = () => {

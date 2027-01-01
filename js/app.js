@@ -6,8 +6,8 @@ const S = {
   routine: Store.get('routine', null),
   history: Store.get('history', []),
   saved: Store.get('saved', []),   // [{ sid, name, routine, at }]
-  view: 'home',                    // 'home' | 'times' | 'pick' | 'overview'
-  stack: ['home'],
+  view: 'hub',                     // 'hub' | 'area' | 'koerper' | 'k-stats' | 'cal' | 'times' | 'pick' | 'overview' | …
+  stack: ['hub'],
   wiz: null,                       // level flow: { level, count, work, rest, sel: {id: qty}, order: [ids] }
   likes: Store.get('likes', []),   // liked exercise ids (base ids)
   edit: false,
@@ -56,22 +56,22 @@ function amtText(item) { return fmt(item.amt); }
 
 /* ===== Icons ===== */
 const IC = {
-  back: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
-  heart: f => `<svg width="30" height="30" viewBox="0 0 24 24" fill="${f ? '#ff3b5c' : 'none'}" stroke="${f ? '#ff3b5c' : '#111'}" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.2 4.5c2 0 3.4 1.1 4.8 2.8 1.4-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.5 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>`,
-  dots: '<svg width="30" height="30" viewBox="0 0 24 24" fill="#111"><circle cx="4.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.5" cy="12" r="2"/></svg>',
-  settings: '<svg width="40" height="30" viewBox="0 0 40 30" fill="none" stroke="#333" stroke-width="2.4" stroke-linecap="round"><path d="M8 4h18M3 14h14M8 24h12"/><circle cx="30" cy="20" r="4.2"/><path d="M30 12.5v2.3M30 25.2v2.3M22.5 20h2.3M35.2 20h2.3M24.7 14.7l1.6 1.6M33.7 23.7l1.6 1.6M24.7 25.3l1.6-1.6M33.7 16.3l1.6-1.6"/></svg>',
+  back: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  heart: f => `<svg width="30" height="30" viewBox="0 0 24 24" fill="${f ? 'var(--accent)' : 'none'}" stroke="${f ? 'var(--accent)' : 'currentColor'}" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.2 4.5c2 0 3.4 1.1 4.8 2.8 1.4-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.5 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>`,
+  dots: '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><circle cx="4.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.5" cy="12" r="2"/></svg>',
+  settings: '<svg width="40" height="30" viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 4h18M3 14h14M8 24h12"/><circle cx="30" cy="20" r="4.2"/><path d="M30 12.5v2.3M30 25.2v2.3M22.5 20h2.3M35.2 20h2.3M24.7 14.7l1.6 1.6M33.7 23.7l1.6 1.6M24.7 25.3l1.6-1.6M33.7 16.3l1.6-1.6"/></svg>',
   clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-  minusCircle: '<svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ff3b30"/><path d="M7 12h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
-  handle: '<svg width="24" height="24" viewBox="0 0 24 24" stroke="#9a9a9a" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h16M4 12h16M4 16h16"/></svg>',
+  minusCircle: '<svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--bad)"/><path d="M7 12h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  handle: '<svg width="24" height="24" viewBox="0 0 24 24" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h16M4 12h16M4 16h16"/></svg>',
   plus: '<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   q: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M9.3 9.3a2.8 2.8 0 015.4 1c0 1.9-2.7 2.3-2.7 4" stroke-linecap="round"/><circle cx="12" cy="17.6" r=".9" fill="currentColor" stroke="none"/></svg>',
   info: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg>',
-  heartSm: f => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${f ? '#ff3b5c' : 'none'}" stroke="${f ? '#ff3b5c' : 'currentColor'}" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.2 4.5c2 0 3.4 1.1 4.8 2.8 1.4-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.5 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>`,
+  heartSm: f => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${f ? 'var(--accent)' : 'none'}" stroke="${f ? 'var(--accent)' : 'currentColor'}" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.2 4.5c2 0 3.4 1.1 4.8 2.8 1.4-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.5 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>`,
   pen: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   chev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   trash: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
-  cal: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1" fill="#36cf57" stroke="none"/><circle cx="12" cy="14.5" r="1" fill="#e8b400" stroke="none"/><circle cx="15.5" cy="14.5" r="1" fill="#e5482f" stroke="none"/></svg>',
+  cal: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1" fill="#36cf57" stroke="none"/><circle cx="12" cy="14.5" r="1" fill="#e8b400" stroke="none"/><circle cx="15.5" cy="14.5" r="1" fill="#e5482f" stroke="none"/></svg>',
   mat: '<svg width="58" height="34" viewBox="0 0 58 34"><path d="M2 28 L36 18 L52 22 L18 33Z" fill="#8fc3ef"/><rect x="30" y="4" width="22" height="16" rx="8" fill="#4b5563" transform="rotate(-14 41 12)"/><ellipse cx="50" cy="9" rx="4" ry="7.5" fill="#6b9fd0" transform="rotate(-14 50 9)"/></svg>'
 };
 
@@ -84,10 +84,11 @@ function render() {
   else if (S.view === 'pick' && S.wiz) renderPick();
   else if (S.view === 'overview') renderOverview();
   else if (S.view === 'cal') renderCal();
-  else renderHome();
+  else KVIEWS.hub();
 }
 
-function renderHome() {
+/* levels, own workout and saved workouts: the part "without machines" of the area Bauch (uebersicht.js) */
+function homeBody() {
   const prep = S.settings.prep;
   const bars = l => `<span class="lv-bars">${[0, 1, 2].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('')}</span>`;
   const levels = LEVELS.map(L => {
@@ -110,17 +111,7 @@ function renderHome() {
     </div>`;
   }).join('');
 
-  $('#app').innerHTML = `
-  <header class="topbar">
-    <button class="icon-btn" data-act="back" aria-label="back">${IC.back}</button>
-    <h1>Core Workout</h1>
-    <button class="icon-btn" data-act="settings" aria-label="settings">${IC.settings}</button>
-  </header>
-  <main class="home">
-    <section class="hero">
-      <h2>${t('homeTitle')}</h2>
-      <p class="home-sub">${t('homeSub')}</p>
-    </section>
+  return `
     <h3 class="home-label">${t('basics')}</h3>
     <div class="lv-list">${levels}</div>
     <button class="custom-card" data-act="custom">
@@ -129,9 +120,7 @@ function renderHome() {
       <span class="lv-go">${IC.chev}</span>
     </button>
     <h3 class="home-label">${t('saved')} ${S.saved.length ? `<span>(${S.saved.length})</span>` : ''}</h3>
-    <div class="saved-list">${saved || `<p class="saved-empty">${t('savedEmpty')}</p>`}</div>
-    <div class="home-spacer"></div>
-  </main>`;
+    <div class="saved-list">${saved || `<p class="saved-empty">${t('savedEmpty')}</p>`}</div>`;
 }
 
 /* ===== Training calendar (same idea as the Fingerboard app): one dot per workout, colour = level ===== */
@@ -169,12 +158,8 @@ function renderCal() {
       <button class="del-saved" data-act="cal-del" data-date="${e.date}" aria-label="delete">${IC.trash}</button></div>`;
   }).join('') : `<p class="saved-empty">${t('calNone')}</p>`;
   $('#app').innerHTML = `
-  <header class="topbar">
-    <button class="icon-btn" data-act="back" aria-label="back">${IC.back}</button>
-    <h1>${t('calTitle')}</h1>
-    <span class="icon-btn"></span>
-  </header>
-  <main class="cal-page">
+${rootTop(t('tabHist'))}
+  <main class="cal-page pad">${histSeg('cal')}
     <div class="cal-stats">
       <div><b>${inMonth.length}</b><span>${t('calMonthN')}</span></div>
       <div><b>${mins}</b><span>${t('calMin')}</span></div>
@@ -186,8 +171,8 @@ function renderCal() {
     ${typeof calLegendCh === 'function' ? calLegendCh() : ''}
     <h3 class="home-label">${selDate}</h3>
     <div class="cal-list">${list}</div>
-    <div class="home-spacer"></div>
-  </main>`;
+    <div class="tab-spacer"></div>
+  </main>${tabBar('k-stats')}`;
 }
 
 /* ===== Navigation =====
@@ -208,7 +193,7 @@ function goBack() {
 function popView() {
   if (S.stack.length > 1) S.stack.pop();
   if (S.sheet) closeSheet();
-  S.view = S.stack[S.stack.length - 1] || 'home'; S.edit = false;
+  S.view = S.stack[S.stack.length - 1] || 'hub'; S.edit = false;
   render(); window.scrollTo({ top: 0 });
 }
 window.addEventListener('popstate', () => { if (!document.body.classList.contains('in-player')) popView(); });
@@ -534,6 +519,8 @@ const SHEETS = {
     return `<div class="grabber"></div>
       <div class="sheet-head"><h3>${t('settings')}</h3></div>
       <div class="sheet-scroll">
+        <button class="row-link" data-act="colors-open"><span>${t('colors')}</span><i class="dot"></i>${IC.chev}</button>
+        <button class="row-link" data-act="goal-open"><span>${t('goal')}</span><b>${t('goal_' + (st.goal || 'muscle'))}</b>${IC.chev}</button>
         <h4 class="label-blue">${t('language')}</h4>
         <div class="seg small">
           <button class="${st.lang === 'de' ? 'on' : ''}" data-act="lang" data-v="de">Deutsch</button>
@@ -640,7 +627,7 @@ function libraryList() {
       <div class="thumb sm">${figureSVG(e.side ? e.id + ':L' : e.id, { thumb: true })}</div>
       <div class="lib-info"><b>${esc(e[I18N.lang].n)}</b><span>${t('cat_' + e.cat)} · ${amt}${e.side ? ' · L/R' : ''}</span>
         ${has ? `<em>${IC.check} ${t('inRoutine')}</em>` : ''}</div>
-      <button class="add-round" data-act="lib-add" data-id="${e.id}" aria-label="add">${IC.plus}</button>
+      <button class="add-round" data-act="lib-add" data-id="${e.id}" aria-label="${t('addExercise')}">${IC.plus}</button>
     </div>`;
   }).join('') || `<p class="empty">—</p>`;
 }
@@ -749,7 +736,7 @@ const ACT = {
     if (!s || !confirm(t('confirmDelete', { n: s.name }))) return;
     S.saved = S.saved.filter(x => x !== s); saveSaved();
     toast(t('favRemoved'));
-    renderHome();
+    render();
   },
   'save-confirm': () => {
     const name = ($('#save-name').value || '').trim() || t('area');
