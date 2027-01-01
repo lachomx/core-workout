@@ -6,12 +6,16 @@
   --font: -apple-system, system-ui, 'SF Pro Text', 'Apple SD Gothic Neo', 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
 }
 * { box-sizing: border-box; }
+/* Only #app scrolls and the bars are part of it (sticky). Never position:fixed bars over a scrolling document: iOS leaves them in the middle of the screen. */
+html, body { height: 100%; overflow: hidden; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
 html:lang(ko) body { word-break: keep-all; }
 button { font-family: inherit; color: inherit; cursor: pointer; }
-body.lock, body.in-player { overflow: hidden; }
+body.lock #app, body.in-player #app { overflow: hidden; }
 
-#app { max-width: 480px; margin: 0 auto; min-height: 100dvh; background: var(--bg); position: relative; }
+#app { --w: 480px; height: 100%; height: 100dvh; padding: 0 max(0px, (100% - var(--w)) / 2); overflow: hidden auto; overscroll-behavior-y: contain; display: flex; flex-direction: column; background: var(--bg); position: relative; }
+#app > * { flex: none; width: 100%; }
+#app > main { flex: 1 0 auto; }
 
 /* ---------- top bar ---------- */
 .topbar {
@@ -98,11 +102,11 @@ body.reordering, body.reordering * { cursor: grabbing !important; }
 .empty { color: var(--muted); text-align: center; padding: 30px 20px; }
 
 .add-btn { display: block; margin: 16px 20px 0; width: calc(100% - 40px); height: 54px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: var(--accent); font-size: 17px; font-weight: 600; }
-.bottom-spacer { height: calc(120px + env(safe-area-inset-bottom)); }
+.bottom-spacer { height: 28px; }
 
 /* ---------- bottom bar ---------- */
 .bottombar {
-  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 20;
+  position: sticky; bottom: 0; z-index: 20;
   width: 100%; max-width: 480px; background: var(--bg); border-top: 1px solid var(--line);
   display: flex; align-items: center; gap: 10px;
   padding: 12px 14px calc(12px + env(safe-area-inset-bottom)) 4px;
@@ -403,7 +407,7 @@ a.round.spotify { text-decoration: none; background: var(--bg); }
 
 /* ---------- landscape (phone held sideways) ---------- */
 @media (orientation: landscape) and (max-height: 540px) {
-  #app, .sheet { max-width: 640px; }
+  #app { --w: 640px; } .sheet { max-width: 640px; }
   .cal-page { display: block; }
   .player { max-width: none; }
   /* work: figure left, timer + controls right */
@@ -462,8 +466,7 @@ a.round.spotify { text-decoration: none; background: var(--bg); }
 .bottombar.solo, .bottombar.two { padding-left: 20px; padding-right: 20px; }
 .bottombar.two .ghost { width: 54px; height: 54px; border-radius: 16px; margin: 0; font-size: 28px; flex: none; }
 .bottombar.two .ghost:disabled { opacity: .35; }
-.home-spacer.tall { height: calc(130px + env(safe-area-inset-bottom)); }
-.wiz .home-spacer, .klist .home-spacer, .kplan .home-spacer { height: calc(120px + env(safe-area-inset-bottom)); }
+.home-spacer.tall { height: 28px; }
 
 .k-list { padding: 0 20px; }
 .k-row { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
@@ -507,7 +510,8 @@ em.unconf { font-style: normal; color: var(--warn); font-weight: 700; display: i
 .k-hint { font-size: 12px; line-height: 1.45; }
 .link-btn { border: 0; background: none; color: var(--bad); font-weight: 600; font-size: 15px; padding: 0 8px; height: 44px; flex: none; }
 
-.krest { position: fixed; left: 0; right: 0; margin: 0 auto; bottom: 0; z-index: 30; width: 100%; max-width: 480px; background: var(--accent); color: var(--on-accent); border-radius: 26px 26px 0 0; padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); text-align: center; animation: up .28s cubic-bezier(.2,.9,.3,1); }
+#k-rest { position: sticky; bottom: 0; height: 0; z-index: 30; }
+.krest { position: absolute; bottom: 0; width: 100%; background: var(--accent); color: var(--on-accent); border-radius: 26px 26px 0 0; padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); text-align: center; animation: up .28s cubic-bezier(.2,.9,.3,1); }
 .krest-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; }
 .krest-bar i { display: block; height: 100%; background: var(--bg); transition: width .25s linear; }
 .krest-l { display: block; margin-top: 10px; font-weight: 700; letter-spacing: 1px; font-size: 14px; opacity: .85; }
@@ -578,7 +582,7 @@ em.up { color: var(--ok); font-style: normal; font-weight: 600; } em.down { colo
 .dseg button { font: inherit; border: 1.5px solid var(--line); background: var(--bg); border-radius: 12px; padding: 8px 14px; }
 .dseg button.on { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .dinfo p { line-height: 1.5; font-size: 15px; margin: 0 0 12px; }
-.lv-d { background: var(--muted); }
+.lv-d { background: var(--muted); } .lv-f { background: #8d5a9e; }
 .dehn .lib-row { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; font: inherit; color: inherit; }
 .dehn .lib-row .thumb { background: var(--thumb); overflow: hidden; flex: none; } .dehn .lib-row .thumb svg { width: 100%; height: 100%; }
 .dinfo-btn { font: 700 17px/1 var(--font); color: var(--accent); border: 2px solid var(--accent); border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; background: var(--bg); }
@@ -619,10 +623,10 @@ input, select { color: var(--ink); background-color: transparent; }
 .topbar { border-bottom-color: transparent; }
 .topbar.root { padding-left: 20px; padding-right: 10px; }
 .topbar.root h1 { text-align: left; margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.3px; }
-.tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 20; width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bg); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+.tabbar { position: sticky; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bg); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
 .tabbar button { border: 0; background: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; font-size: 12px; font-weight: 500; }
 .tabbar button.on { color: var(--accent); font-weight: 600; }
-.tab-spacer { height: calc(96px + env(safe-area-inset-bottom)); }
+.tab-spacer { height: 28px; }
 .in-pad { padding: 0 20px; }
 .sec { font-size: 19px; font-weight: 600; margin: 32px 20px 12px; letter-spacing: -.1px; }
 .sec.first { margin-top: 10px; }
@@ -749,7 +753,7 @@ p.k-why { margin: 4px 0 0; font-size: 14px !important; }
 .src a { display: block; color: var(--accent); font-size: 14px; line-height: 1.4; padding: 5px 0; }
 [data-theme="nacht"] .player.work .round, .player.work .round { background: rgba(255,255,255,.7); color: #1b1718; }
 @media (prefers-reduced-motion: reduce) { .fig-img.gym.two img + img, .gym-ph i { animation: none; } .sheet, .sheet-backdrop { animation: none !important; } }
-@media (orientation: landscape) and (max-height: 540px) { .tabbar { max-width: 640px; } .area-hero { aspect-ratio: 3 / 1; } .area-hero img { object-fit: cover !important; } .body-stage { height: 78dvh; } .player.work .p-bottom { border-radius: 0; } }
+@media (orientation: landscape) and (max-height: 540px) { .area-hero { aspect-ratio: 3 / 1; } .area-hero img { object-fit: cover !important; } .body-stage { height: 78dvh; } .player.work .p-bottom { border-radius: 0; } }
 
 .pad .sub-h { padding-left: 0; } .cal-page .home-label { margin-left: 0; margin-right: 0; }
 .label-blue { color: var(--ink); font-size: 17px; font-weight: 600; letter-spacing: 0; }

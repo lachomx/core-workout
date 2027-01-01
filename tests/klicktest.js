@@ -42,7 +42,7 @@ window.klicktest = async function (opt = {}) {
       r.querySelectorAll('*').forEach(e => { for (const c of e.childNodes) if (c.nodeType === 3 && KEYS.has(c.data.trim())) err('KEY ' + c.data.trim()); });
       if (I18N.lang === 'ko') r.querySelectorAll('button,p,h1,h2,h3,b,span').forEach(e => { if (!e.children.length && /[äöüß]|\b(und|der|die|nicht|mit)\b/.test(e.textContent)) err('GERMAN ' + e.textContent.slice(0, 50)); });
       r.querySelectorAll('button').forEach(b => { if (!b.dataset.act && !b.onclick) err('NO ACTION ' + b.outerHTML.slice(0, 90)); else if (b.dataset.act && !ACT[b.dataset.act] && !(Player.actions && Player.actions[b.dataset.act])) err('UNKNOWN ' + b.dataset.act); if (!(b.innerText || '').trim() && !b.getAttribute('aria-label') && !b.querySelector('b,span,img')) err('NO LABEL ' + b.outerHTML.slice(0, 90)); });
-      const w = document.documentElement.clientWidth; if (document.documentElement.scrollWidth > w + 1) err('WIDE ' + document.documentElement.scrollWidth);
+      const a = $('#app'); if (a.scrollWidth > a.clientWidth + 1) err('WIDE ' + a.scrollWidth);
     });
   };
   const SKIP = new Set(['finger-open', ...(opt.skip || [])]), tick = ms => new Promise(r => setTimeout(r, ms));

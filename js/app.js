@@ -34,6 +34,8 @@ function newRoutine(silent) {
 }
 
 function saveSaved() { Store.set('saved', S.saved); }
+/* the keyboard can leave the whole page shifted on iOS */
+document.addEventListener('focusout', () => setTimeout(() => { if (!/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) window.scrollTo(0, 0); }, 50));
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* home-screen levels: fixed number of exercises, standard 40 s / 20 s */
@@ -126,6 +128,8 @@ function homeBody() {
 /* ===== Training calendar (same idea as the Fingerboard app): one dot per workout, colour = level ===== */
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function calLog() { return Store.get('log', []); }
+const calLv = e => e.kind === 'ausgleich' ? 'd' : e.level ?? 0;
+const calName = e => e.kind === 'finger' ? t('area_finger') + ' · ' + e.name : e.name || t('lv' + (e.level ?? 0));
 function renderCal() {
   const log = calLog(), today = ymd(new Date()), loc = I18N.lang === 'ko' ? 'ko-KR' : 'de-DE';
   if (!S.calSel) S.calSel = today;
@@ -139,7 +143,7 @@ function renderCal() {
   for (let i = 0; i < Math.ceil((lead + days) / 7) * 7; i++) {
     const d = new Date(y, m - 1, 1 + i - lead), k = ymd(d), es = byDay[k] || [];
     const cls = ['cd', d.getMonth() !== m - 1 ? 'out' : '', es.length ? 'done' : '', k === today ? 'today' : '', k === S.calSel ? 'sel' : ''].join(' ');
-    cells += `<button class="${cls}" data-act="cal-sel" data-d="${k}"><span class="num">${d.getDate()}</span>${es.length ? `<span class="cdots">${es.slice(0, 4).map(e => `<i class="lv-${e.level ?? 0}"></i>`).join('')}</span>` : ''}${marks[k] ? `<span class="cfire">${marks[k].slice(0, 3).join('')}</span>` : ''}</button>`;
+    cells += `<button class="${cls}" data-act="cal-sel" data-d="${k}"><span class="num">${d.getDate()}</span>${es.length ? `<span class="cdots">${es.slice(0, 4).map(e => `<i class="lv-${calLv(e)}"></i>`).join('')}</span>` : ''}${marks[k] ? `<span class="cfire">${marks[k].slice(0, 3).join('')}</span>` : ''}</button>`;
   }
   const inMonth = log.filter(e => ymd(new Date(e.date)).startsWith(S.calMonth));
   const mins = Math.round(inMonth.reduce((a, e) => a + (e.sec || 0), 0) / 60);
@@ -147,13 +151,13 @@ function renderCal() {
   const wk = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.getTime(); };
   const weeks = new Set(log.map(e => wk(e.date)));
   let streak = 0, w0 = wk(Date.now());
-  if (!weeks.has(w0)) w0 -= 7 * 864e5;
+  if (!weeks.has(w0)) w0 = wk(w0 - 3 * 864e5);   // not 7 × 24 h: clocks change
   while (weeks.has(w0)) { streak++; w0 = wk(w0 - 3 * 864e5); }
   const sel = byDay[S.calSel] || [];
   const selDate = new Date(S.calSel + 'T12:00:00').toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' });
   const list = sel.length ? sel.map(e => {
     const tm = new Date(e.date).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
-    return `<div class="cal-entry"><i class="lv-${e.level ?? 0}"></i><div><b>${esc(e.name || t('lv' + (e.level ?? 0)))}</b>
+    return `<div class="cal-entry"><i class="lv-${calLv(e)}"></i><div><b>${esc(calName(e))}</b>
       <span>${tm} · ${fmt(e.sec || 0)} · ${t('calEx', { n: e.done ?? 0, t: e.n ?? e.done ?? 0 })}${e.partial ? ' · ' + t('calPartial') : ''}</span></div>
       <button class="del-saved" data-act="cal-del" data-date="${e.date}" aria-label="delete">${IC.trash}</button></div>`;
   }).join('') : `<p class="saved-empty">${t('calNone')}</p>`;
@@ -167,7 +171,7 @@ ${rootTop(t('tabHist'))}
     </div>
     <div class="cal-h"><button data-act="cal-mon" data-d="-1" aria-label="prev">‹</button><b>${first.toLocaleDateString(loc, { month: 'long', year: 'numeric' })}</b><button data-act="cal-mon" data-d="1" aria-label="next">›</button></div>
     <div class="cal">${t('calWd').split(',').map(x => `<div class="wd">${x}</div>`).join('')}${cells}</div>
-    <div class="cal-leg"><span><i class="lv-0"></i>${t('lv0')}</span><span><i class="lv-1"></i>${t('lv1')}</span><span><i class="lv-2"></i>${t('lv2')}</span><span><i class="lv-k"></i>${t('calMachine')}</span></div>
+    <div class="cal-leg"><span><i class="lv-0"></i>${t('lv0')}</span><span><i class="lv-1"></i>${t('lv1')}</span><span><i class="lv-2"></i>${t('lv2')}</span><span><i class="lv-k"></i>${t('calMachine')}</span><span><i class="lv-d"></i>${t('area_stretch')}</span><span><i class="lv-f"></i>${t('area_finger')}</span></div>
     ${typeof calLegendCh === 'function' ? calLegendCh() : ''}
     <h3 class="home-label">${selDate}</h3>
     <div class="cal-list">${list}</div>
@@ -183,7 +187,7 @@ function go(view) {
   if (S.view === view) { render(); return; }
   S.stack.push(view);
   S.view = view; S.edit = false;
-  render(); window.scrollTo({ top: 0 });
+  render(); $('#app').scrollTo({ top: 0 });
   try { history.pushState({ d: S.stack.length }, ''); } catch (e) { }
 }
 function goBack() {
@@ -194,12 +198,17 @@ function popView() {
   if (S.stack.length > 1) S.stack.pop();
   if (S.sheet) closeSheet();
   S.view = S.stack[S.stack.length - 1] || 'hub'; S.edit = false;
-  render(); window.scrollTo({ top: 0 });
+  render(); $('#app').scrollTo({ top: 0 });
 }
-window.addEventListener('popstate', () => { if (!document.body.classList.contains('in-player')) popView(); });
+window.addEventListener('popstate', () => {
+  if (!document.body.classList.contains('in-player')) return popView();
+  // back swipe during a workout: keep the step and ask, instead of losing it
+  try { history.pushState({ d: S.stack.length }, ''); } catch (e) { }
+  if ($('.player.finish')) Player.actions['p-exit'](); else if (!S.sheet) Player.actions['p-close']();
+});
 function showOverview() {
   // overview is always the last step: drop it if it is already on the stack
-  if (S.view === 'overview') { S.edit = false; render(); window.scrollTo({ top: 0 }); return; }
+  if (S.view === 'overview') { S.edit = false; render(); $('#app').scrollTo({ top: 0 }); return; }
   go('overview');
 }
 
@@ -297,7 +306,7 @@ function renderPick() {
 }
 
 /* keep scroll position when the pick list re-renders */
-function rerenderPick() { const y = window.scrollY; renderPick(); window.scrollTo(0, y); }
+function rerenderPick() { const y = $('#app').scrollTop; renderPick(); $('#app').scrollTo(0, y); }
 
 /* routine from the selection: warm-ups first, stretches last; extra copies are spread
    (first every exercise once in pick order, then the second copies, …) */
@@ -409,7 +418,7 @@ function closeSheet() {
   const bd = $('.sheet-backdrop');
   if (!bd) { S.sheet = null; return; }
   bd.classList.add('closing');
-  setTimeout(() => { $('#sheets').innerHTML = ''; document.body.classList.remove('lock'); }, 180);
+  setTimeout(() => { if (S.sheet) return; $('#sheets').innerHTML = ''; document.body.classList.remove('lock'); }, 180);   // a new sheet may already be open
   const wasPlayerRest = S.sheet && S.sheet.onClose;
   S.sheet = null;
   if (wasPlayerRest) wasPlayerRest();
@@ -654,7 +663,7 @@ function toast(msg) {
 function rerender() { render(); if (S.sheet) renderSheet(false); }
 
 const ACT = {
-  'scroll-top': () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+  'scroll-top': () => $('#app').scrollTo({ top: 0, behavior: 'smooth' }),
   'go-home': () => {
     // leave via history when we pushed an entry, so the browser back stack stays clean
     if (history.state && history.state.v === 'overview') history.back(); else showHome();
@@ -669,6 +678,7 @@ const ACT = {
     Store.set('log', calLog().filter(e => String(e.date) !== d));
     // a machine training also has its sets in cw_sessions
     if (Store.get('sessions', []).some(x => String(x.date) === d)) Store.set('sessions', Store.get('sessions', []).filter(x => String(x.date) !== d));
+    Finger.remove(d);
     Store.set('tomb', [...Store.get('tomb', []), 'log:' + d, 'sessions:' + d].slice(-2000));
     renderCal();
   },
@@ -700,7 +710,7 @@ const ACT = {
   jump: el => {
     const sec = document.getElementById('sec-' + el.dataset.v);
     const head = $('.pick-head');
-    if (sec) window.scrollTo({ top: sec.offsetTop - (head ? head.offsetHeight + 60 : 120), behavior: 'smooth' });
+    if (sec) $('#app').scrollTo({ top: sec.offsetTop - (head ? head.offsetHeight + 60 : 120), behavior: 'smooth' });
   },
   like: el => {
     const id = el.dataset.id;
@@ -904,7 +914,7 @@ function startDrag() {
   DR.active = {
     idx: p.idx, target: p.idx, row: p.row, rows,
     tops: rows.map(r => r.offsetTop), h: p.row.offsetHeight,
-    y0: p.y0, s0: window.scrollY, lastY: p.lastY
+    y0: p.y0, s0: $('#app').scrollTop, lastY: p.lastY
   };
   p.row.classList.add('dragging');
   document.body.classList.add('reordering');
@@ -917,7 +927,7 @@ function moveDrag(clientY) {
   const d = DR.active;
   if (!d) return;
   d.lastY = clientY;
-  const dy = clientY - d.y0 + (window.scrollY - d.s0);
+  const dy = clientY - d.y0 + ($('#app').scrollTop - d.s0);
   d.row.style.transform = `translateY(${dy}px) scale(1.02)`;
   const center = d.tops[d.idx] + d.h / 2 + dy;
   let target = 0, best = Infinity;
@@ -939,7 +949,7 @@ function autoScroll() {
   let v = 0;
   if (d.lastY < top) v = -Math.min(14, Math.ceil((top - d.lastY) / 7));
   else if (d.lastY > bottom) v = Math.min(14, Math.ceil((d.lastY - bottom) / 7));
-  if (v) { window.scrollBy(0, v); moveDrag(d.lastY); }
+  if (v) { $('#app').scrollBy(0, v); moveDrag(d.lastY); }
   requestAnimationFrame(autoScroll);
 }
 
@@ -956,7 +966,7 @@ document.addEventListener('pointermove', ev => {
 // while dragging with a finger, stop the page from scrolling under it
 document.addEventListener('touchmove', ev => { if (DR.active) ev.preventDefault(); }, { passive: false });
 // mouse-wheel / auto scroll: keep the dragged row under the pointer
-window.addEventListener('scroll', () => { if (DR.active) moveDrag(DR.active.lastY); }, { passive: true });
+$('#app').addEventListener('scroll', () => { if (DR.active) moveDrag(DR.active.lastY); }, { passive: true });
 document.addEventListener('contextmenu', ev => { if (ev.target.closest('#ex-list .ex-row')) ev.preventDefault(); });
 
 function endDrag() {

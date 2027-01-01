@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fingerboard">
 <meta name="theme-color" content="#1d1b4f">
-<link rel="apple-touch-icon" href="../icon.svg">
+<link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg">
 <title>Finger</title>
 <style>
@@ -216,6 +216,8 @@ input,select{font:inherit;color:inherit}
   .done-s{flex-direction:column}
 }
 
+html,body{height:100%;overflow:hidden}#app{height:100%;height:100dvh;overflow:hidden auto;overscroll-behavior-y:contain;display:flex;flex-direction:column}
+#app>.page{flex:1 0 auto;width:100%;padding-bottom:28px}#app>.nav{position:sticky;flex:none}#app>.fab{right:max(20px,calc(50vw - 220px))}
 /* ---- colours and shapes of the main app (themes.js sets the variables) ---- */
 :root{--navy:#242122;--navy2:#1b1819;--green:#2c7a4b;--green2:#246640;--purple:var(--accent);--purple2:var(--accent);--blue:var(--accent);--go:var(--accent);--hold:#7fd3a0}
 html,body{background:var(--bg);font-family:-apple-system,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif}
@@ -647,23 +649,23 @@ const A = {
   calsel: el => { V.calSel = el.dataset.d; render(); },
   calmon: el => { const [y, m] = V.calMonth.split('-').map(Number); V.calMonth = ymd(new Date(y, m - 1 + (+el.dataset.d), 1)).slice(0, 7); render(); },
   planstart: el => { const p = planOn(el.dataset.d); if (p) startWorkout(planWorkout(p), p.date); },
-  tab: el => { V.tab = el.dataset.v; V.menu = null; render(); scrollTo(0, 0); },
+  tab: el => { V.tab = el.dataset.v; V.menu = null; render(); app.scrollTo(0, 0); },
   sub: el => { V.sub = el.dataset.v; render(); },
   menu: el => { V.menu = el.dataset.id; render(); },
   menuclose: (el, ev) => { if (ev.target === el) { V.menu = null; render(); } },
   start: el => { V.menu = null; render(); startWorkout(findW(el.dataset.id)); },
-  new: () => { V.edit = {id:uid(), name:'Neues Training', level:'Anfänger', cat:'Kraft', ex:[HANG()]}; V.editId = null; V.menu = null; render(); scrollTo(0, 0); },
-  edit: el => { V.edit = clone(findW(el.dataset.id)); V.editId = el.dataset.id; V.menu = null; render(); scrollTo(0, 0); },
+  new: () => { V.edit = {id:uid(), name:'Neues Training', level:'Anfänger', cat:'Kraft', ex:[HANG()]}; V.editId = null; V.menu = null; render(); app.scrollTo(0, 0); },
+  edit: el => { V.edit = clone(findW(el.dataset.id)); V.editId = el.dataset.id; V.menu = null; render(); app.scrollTo(0, 0); },
   dup: el => { const w = clone(findW(el.dataset.id)); w.id = uid(); w.ex.forEach(e => e.id = uid()); if (W.find(x => x.name === w.name)) w.name += ' (Kopie)'; delete w.author; W.push(w); saveW(); V.menu = null; V.sub = 'meine'; render(); },
   del: el => { const w = findW(el.dataset.id); if (confirm(`„${w.name}“ wirklich löschen?`)) { W = W.filter(x => x !== w); saveW(); } V.menu = null; render(); },
   editcancel: () => { V.edit = null; render(); },
   editsave: () => { const w = V.edit; if (!w.ex.length) return alert('Füge mindestens eine Übung hinzu.');
     const i = W.findIndex(x => x.id === V.editId); if (i >= 0) W[i] = w; else W.push(w); saveW(); V.edit = null; V.sub = 'meine'; render(); },
-  exopen: el => { V.exi = +el.dataset.i; V.hand = 'L'; render(); scrollTo(0, 0); },
+  exopen: el => { V.exi = +el.dataset.i; V.hand = 'L'; render(); app.scrollTo(0, 0); },
   exback: () => { V.exi = null; render(); },
   exadd: el => { const prev = V.edit.ex[V.edit.ex.length - 1], v = el.dataset.v;
     const e = v === 'minute' ? MINUTE({name:'Minute ' + (V.edit.ex.filter(x => x.type === 'minute').length + 1)}) : v === 'pullup' ? PULL() : HANG();
-    if (prev && v !== 'minute' && prev.type !== 'minute') Object.assign(e, {L:prev.L, R:prev.R, grip:prev.grip, fingers:prev.fingers}); V.edit.ex.push(e); V.exi = V.edit.ex.length - 1; V.hand = 'L'; render(); scrollTo(0, 0); },
+    if (prev && v !== 'minute' && prev.type !== 'minute') Object.assign(e, {L:prev.L, R:prev.R, grip:prev.grip, fingers:prev.fingers}); V.edit.ex.push(e); V.exi = V.edit.ex.length - 1; V.hand = 'L'; render(); app.scrollTo(0, 0); },
   exup: el => { const i = +el.dataset.i, x = V.edit.ex; if (i > 0) [x[i - 1], x[i]] = [x[i], x[i - 1]]; render(); },
   exdown: el => { const i = +el.dataset.i, x = V.edit.ex; if (i < x.length - 1) [x[i + 1], x[i]] = [x[i], x[i + 1]]; render(); },
   excopy: el => { const i = +el.dataset.i, e = clone(V.edit.ex[i]); e.id = uid(); V.edit.ex.splice(i + 1, 0, e); render(); },
@@ -682,7 +684,7 @@ const A = {
   stog: el => { S[el.dataset.k] = !S[el.dataset.k]; saveS(); render(); },
   quickstart: () => startWorkout({id:'quick', name:'Schnell-Timer', ex:[Object.assign(clone(S.quick), {restAfter:0})]}),
   hopen: (el, ev) => { if (ev.target.closest('[data-a="hdel"]')) return; V.open[el.dataset.id] = !V.open[el.dataset.id]; render(); },
-  hdel: el => { if (confirm('Eintrag löschen?')) { HIST = HIST.filter(h => h.id !== el.dataset.id); saveH(); render(); } },
+  hdel: el => { if (confirm('Eintrag löschen?')) { const h = HIST.find(x => x.id === el.dataset.id); if (h) { Store.set('log', Store.get('log', []).filter(e => e.date !== h.date)); Store.set('tomb', [...Store.get('tomb', []), 'log:' + h.date].slice(-2000)); } HIST = HIST.filter(h => h.id !== el.dataset.id); saveH(); render(); } },
   export: () => { const blob = new Blob([JSON.stringify({workouts:W, history:HIST, settings:S}, null, 1)], {type:'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `fingerboard-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); },
   import: () => document.getElementById('impf').click()
@@ -810,7 +812,7 @@ function startWorkout(w, plan) {
 }
 const cur = () => P.steps[P.i];
 function enter(i) {
-  clearInterval(P.iv); P.iv = null;
+  clearInterval(P.iv); P.iv = null; keep(true);
   P.i = Math.max(0, Math.min(i, P.steps.length - 1));
   const st = cur(), e = P.w.ex[st.ei];
   P.remain = st.k === 'count' ? S.countdown : (st.dur || 0);
@@ -943,11 +945,17 @@ function renderPlayer() {
   </div>${dlg}</div>`;
   updateLive();
 }
+function keep(partial) {
+  if (P.saved || !P.sess.ex.some(x => x.sets.some(s => s.sec > 0 || s.done))) return;
+  P.sess.dur = (Date.now() - P.start) / 1000; P.sess.partial = partial;
+  if (!HIST.includes(P.sess)) HIST.unshift(P.sess);
+  saveH();
+}
 function finish(partial) {
   if (!P || P.saved) return;
   P.sess.dur = (Date.now() - P.start) / 1000; P.sess.partial = partial;
   P.w.ex.forEach((e, i) => { if (e.askWeight) S.lastW[e.id] = P.weights[i]; }); saveS();
-  if (P.sess.ex.some(x => x.sets.some(s => s.sec > 0 || s.done))) { HIST.unshift(P.sess); saveH(); }
+  keep(partial);
   P.saved = true;
   if (!partial) say(['Training geschafft. Stark!']);
 }

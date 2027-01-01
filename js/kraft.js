@@ -66,7 +66,7 @@ function startTraining() {
   try { Player.sound.unlock(); Player.sound.wake(); } catch (e) { }
   S.stack = ['hub', 'k-train']; S.view = 'k-train';
   try { history.pushState({ d: 2 }, ''); } catch (e) { }
-  render(); window.scrollTo({ top: 0 });
+  render(); $('#app').scrollTo({ top: 0 });
 }
 const run = () => Store.get('ktrain', null);
 function saveRun(r) { Store.set('ktrain', r); }
@@ -188,7 +188,7 @@ function finishTraining() {
   Store.set('log', log.slice(0, 1000));
   S.kdone = { ses, prevBest };
   S.stack = ['hub', 'k-done']; S.view = 'k-done';
-  render(); window.scrollTo({ top: 0 });
+  render(); $('#app').scrollTo({ top: 0 });
 }
 
 function renderKDone() {
@@ -274,7 +274,7 @@ Object.assign(ACT, {
   'k-resume': () => { S.stack = ['hub', 'k-train']; S.view = 'k-train'; try { history.pushState({ d: 2 }, ''); Player.sound.unlock(); Player.sound.wake(); } catch (e) { } render(); },
   'k-goto': el => {
     const r = run(), i = +el.dataset.i; if (i < 0 || i >= r.items.length) return;
-    r.cur = i; saveRun(r); renderKTrain(); window.scrollTo({ top: 0 });
+    r.cur = i; saveRun(r); renderKTrain(); $('#app').scrollTo({ top: 0 });
   },
   'k-inc': el => {
     const r = run(), s = r.items[r.cur].sets[+el.dataset.i], f = el.dataset.f, d = +el.dataset.d;
@@ -291,6 +291,7 @@ Object.assign(ACT, {
   'k-done-set': el => {
     try { Player.sound.unlock(); } catch (e) { }
     const r = run(), it = r.items[r.cur], i = +el.dataset.i, s = it.sets[i];
+    if (!s.done && !num(s.reps)) { toast(t('kNeedReps')); return; }   // without reps the set would not be saved
     s.done = !s.done;
     if (s.done) {
       const nx = it.sets[i + 1];
@@ -310,11 +311,15 @@ Object.assign(ACT, {
   'k-rest-adj': el => { const r = run(); r.restEnd = Math.max(Date.now() + 1000, r.restEnd + (+el.dataset.d) * 1000); r.restTotal = Math.max(r.restTotal || r.rest, Math.ceil((r.restEnd - Date.now()) / 1000)); saveRun(r); restTick(); },
   'k-rest-skip': () => { const r = run(); r.restEnd = 0; saveRun(r); $('#k-rest').innerHTML = ''; clearTimeout(restTimer); },
   'k-finish': () => {
-    const r = run(), done = r.items.some(it => it.sets.some(s => s.done));
+    const r = run();
+    // a cardio clock that ran counts, even if nobody tapped „Eintragen“
+    r.items.forEach(it => { const s = it.sets[0]; if (machineById(it.mid).cardio && !s.done && cMs(it) >= 6e4) { if (!num(s.min)) s.min = Math.round(cMs(it) / 6e4); s.done = true; } });
+    const done = r.items.some(it => it.sets.some(s => s.done));
     if (!confirm(done ? t('kFinishQ') : t('kDiscardQ'))) return;
+    saveRun(r);
     finishTraining();
   },
-  'k-home': () => { S.kdone = null; S.stack = ['hub']; S.view = 'hub'; render(); window.scrollTo({ top: 0 }); },
+  'k-home': () => { S.kdone = null; S.stack = ['hub']; S.view = 'hub'; render(); $('#app').scrollTo({ top: 0 }); },
   'k-stats': () => go('k-stats')
 });
 

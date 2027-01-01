@@ -80,11 +80,11 @@ const HELP_SRC = {
 };
 Object.assign(ACT, {
   'help-open': el => { S.help = helpKey(el.dataset.v); go('help'); },
-  'help-mark': () => { setMark(S.help, 'pain'); toast(t('hMarked')); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  'help-mark': () => { setMark(S.help, 'pain'); toast(t('hMarked')); const y = $('#app').scrollTop; render(); $('#app').scrollTo(0, y); },
   'help-gym': () => openArea('relief:' + S.help, { list: helpGym(S.help), fixed: true, title: t('hGymT', { r: helpName(S.help) }), lead: t('hLead') }),
   'help-home': () => {
     const r = S.help, prev = S.routine, de = I18N.lang === 'de', nm = { de: '', ko: '' }; ['de', 'ko'].forEach(L => { nm[L] = (STR[L].hGymT || '').replace('{r}', (MUSCLE_NAMES[L] || {})[r] || STR[L]['reg_' + r]); });
-    S.routine = { items: helpHome(r), level: 0, kind: 'ausgleich', name: nm, onExit: () => { S.routine = prev; S.view = 'help'; render(); } };
+    S.routine = { items: helpHome(r), level: 'd', kind: 'ausgleich', name: nm, onExit: () => { S.routine = prev; S.view = 'help'; render(); } };
     Player.start();
   }
 });

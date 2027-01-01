@@ -5,7 +5,7 @@
 S.statArea = 'all';
 const WEEK = 7 * 864e5;
 function weekStart(ts) { const d = new Date(ts); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); }
-function weeks(n) { const w0 = weekStart(Date.now()), out = []; for (let i = n - 1; i >= 0; i--) out.push(w0 - i * WEEK); return out; }
+function weeks(n) { const w0 = weekStart(Date.now()), out = []; for (let i = n - 1; i >= 0; i--) out.push(weekStart(w0 - i * WEEK + WEEK / 2)); return out; }   // via mid-week: clocks change
 const dm = ts => { const d = new Date(ts); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
 
 /* every work set with its area, machine and date */
@@ -21,7 +21,7 @@ function workSets(area) {
 }
 /* assisted machines (more kg = easier) do not count as volume */
 const volOf = x => x.as ? 0 : x.kg * x.reps;
-function coreLog() { return Store.get('log', []).filter(e => !['kraft', 'dehnen', 'dehnkraft', 'ausgleich'].includes(e.kind)); }
+function coreLog() { return Store.get('log', []).filter(e => !e.kind); }
 
 /* single-series bar chart: thin bars, rounded tops, recessive grid, tap a bar for its value */
 function barChart(id, vals, labels, unit) {
@@ -82,8 +82,8 @@ function renderStats() {
   const last4 = now - 28 * 864e5, prev4 = now - 56 * 864e5;
   const s4 = sets.filter(x => x.date >= last4), sp4 = sets.filter(x => x.date >= prev4 && x.date < last4);
   const v4 = s4.reduce((a, x) => a + volOf(x), 0), vp4 = sp4.reduce((a, x) => a + volOf(x), 0);
-  const core = (area === 'all' || area === 'abs') ? coreLog() : [];
-  const nTrain = new Set(s4.map(x => x.sid)).size + core.filter(e => e.date >= last4).length;
+  const core = area === 'all' ? calLog() : area === 'abs' ? coreLog() : [];   // 'all' = every training of the calendar
+  const nTrain = (area === 'all' ? 0 : new Set(s4.map(x => x.sid)).size) + core.filter(e => e.date >= last4).length;
   const delta = vp4 ? Math.round((v4 / vp4 - 1) * 100) : null;
   const chips = ['all', ...AREAS].map(a => `<button class="${area === a ? 'on' : ''}" data-act="stat-area" data-v="${a}">${a === 'all' ? t('catAll') : areaName(a)}</button>`).join('');
 
@@ -120,7 +120,7 @@ function renderStats() {
       <div><b>${fmtKg(v4)}</b><span>${t('kVolume')}${delta == null ? '' : `<br><em class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '+' : ''}${delta} %</em>`}</span></div></div>
     <h3 class="home-label">${t('statVolWeek')}</h3>
     ${sets.length ? barChart('vol', vol, lab, 'kg') : `<p class="saved-empty">${t('statEmpty')}</p>`}
-    ${coreMin && coreMin.some(Boolean) ? `<h3 class="home-label">${t('statCore')}</h3>${barChart('core', coreMin, lab, t('min'))}` : ''}
+    ${coreMin && coreMin.some(Boolean) ? `<h3 class="home-label">${t(area === 'all' ? 'statMin' : 'statCore')}</h3>${barChart('core', coreMin, lab, t('min'))}` : ''}
     ${areaRows ? `<h3 class="home-label">${t('statAreas')}</h3><div class="stat-rows">${areaRows}</div>` : ''}
     ${mrows ? `<h3 class="home-label">${t('statMachines')}</h3><p class="muted">${t('statE1rm')}</p><div class="stat-ms">${mrows}</div>` : ''}
     <div class="tab-spacer"></div>
@@ -143,7 +143,7 @@ SHEETS.mstat = sh => {
 };
 
 Object.assign(ACT, {
-  'stat-area': el => { S.statArea = el.dataset.v; renderStats(); window.scrollTo({ top: 0 }); },
+  'stat-area': el => { S.statArea = el.dataset.v; renderStats(); $('#app').scrollTo({ top: 0 }); },
   'stat-m': el => openSheet({ type: 'mstat', mid: el.dataset.mid, vid: el.dataset.vid }),
   'chart-tip': el => { const p = document.getElementById('tip-' + el.dataset.c); if (p) p.textContent = el.dataset.tip; }
 });

@@ -35,7 +35,7 @@
   }
 
   /* areas trained per day, from the app's synced data:
-     log [{date, kind, done, ...}]: no kind = Bauch workout, 'dehnen' / 'dehnkraft' = stretching,
+     log [{date, kind, done, ...}]: ONLY no kind = Bauch workout, 'dehnen' / 'dehnkraft' = stretching,
      'kraft' entries are skipped because sessions [{date, areas:[...]}] carry their areas. */
   function activity(log, sessions, tz) {
     const out = {};
@@ -45,7 +45,7 @@
       if (e.partial && !e.done) return;           // opened and stopped at once
       if (e.kind === 'kraft') return;
       if (e.kind === 'dehnen' || e.kind === 'dehnkraft') add(e.date, 'stretch');
-      else add(e.date, 'abs');
+      else if (!e.kind) add(e.date, 'abs');         // 'finger' and 'ausgleich' are no Bauch workout
     });
     (sessions || []).forEach(s => { if (s && s.date) (s.areas || []).forEach(a => add(s.date, a)); });
     return out;

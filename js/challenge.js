@@ -173,6 +173,18 @@ let swReg = null;
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => { });
 }
+/* start without network: the first visit loads its files before the service worker is there, so the page stores them itself (sw.js keeps them fresh later) */
+async function saveOffline() {
+  if (!('caches' in window) || !('serviceWorker' in navigator) || Store.get('offline', 0)) return;
+  const loaded = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin) && !/\.(mp4|txt)/.test(u));
+  const c = await caches.open('cw-app');
+  await Promise.all([...new Set(['./', 'index.html', 'finger/index.html', ...loaded].map(u => new URL(u, location.href).href))].map(async u => {
+    const r = await fetch(u), x = new URL(u); if (!r.ok) throw new Error(u);
+    await c.put(x.origin + x.pathname, r);
+  }));
+  Store.set('offline', 1);
+}
+window.addEventListener('load', () => setTimeout(() => saveOffline().catch(() => { }), 1000));   // failed: tried again at the next start
 async function chShow(msg) {
   try {
     const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.ready);

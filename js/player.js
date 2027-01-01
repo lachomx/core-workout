@@ -115,6 +115,7 @@ window.Player = (function () {
 
   function enter(idx) {
     st.idx = idx;
+    if (st.done) Store.set('pdraft', entry(true));
     const ph = cur();
     st.endAt = Date.now() + ph.dur * 1000;
     st.lastSec = null;
@@ -183,13 +184,20 @@ window.Player = (function () {
   }
   /* calendar entry; an aborted workout counts once at least one exercise was done */
   function logWorkout(partial) {
-    if (!st || st.logged || (partial && !st.done)) return;
+    if (!st || st.logged) return;
+    Store.set('pdraft', null);
+    if (!st.done && (partial || st.elapsed < 60000)) return;   // only skipped through: no training
     st.logged = true;
-    const r = S.routine, nm = r.name ? (typeof r.name === 'string' ? r.name : r.name[I18N.lang]) : '';
-    const log = Store.get('log', []);
-    log.unshift({ date: Date.now(), sec: Math.round(st.elapsed / 1000), done: st.done, n: r.items.length, level: r.level ?? 0, name: nm || undefined, partial: partial || undefined, kind: r.kind || undefined, leg: (!partial && r.legSec) || undefined });
-    Store.set('log', log.slice(0, 1000));
+    addLog(entry(partial));
   }
+  function addLog(e) { Store.set('log', [e, ...Store.get('log', [])].slice(0, 1000)); }
+  function entry(partial) {
+    const r = S.routine, nm = r.name ? (typeof r.name === 'string' ? r.name : r.name[I18N.lang]) : '';
+    return { date: Date.now(), sec: Math.round(st.elapsed / 1000), done: st.done, n: r.items.length, level: r.level ?? 0, name: nm || undefined, partial: partial || undefined, kind: r.kind || undefined, leg: (!partial && r.legSec) || undefined };
+  }
+  // the phone closed the app during a workout: what was done until then still counts
+  const draft = Store.get('pdraft', null);
+  if (draft) { Store.set('pdraft', null); addLog(draft); }
 
   function exit() {
     if (st && !st.finished) logWorkout(true);
@@ -348,7 +356,7 @@ window.Player = (function () {
     'p-close': openPause,
     'p-collapse': openPause,
     'p-resume': () => closeSheet(),
-    'p-restart': () => { S.sheet.onClose = null; closeSheet(); start(); },
+    'p-restart': () => { S.sheet.onClose = null; closeSheet(); logWorkout(true); start(); },
     'p-quit': () => { S.sheet.onClose = null; closeSheet(); exit(); },
     'p-exit': () => exit(),
     'p-sound': () => {

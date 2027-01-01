@@ -51,12 +51,13 @@ const tilePic = x => { const V = '?v=' + (window.APP_VERSION || 1); return x.img
 function lastOf(k) {
   const l = Store.get('log', []), best = f => l.reduce((a, e) => f(e) ? Math.max(a, e.date) : a, 0);
   if (k === 'stretch') return best(e => e.kind === 'dehnen' || e.kind === 'dehnkraft');
+  if (k === 'finger') return best(e => e.kind === 'finger');
   if (k === 'cardio') return sessions().reduce((a, s) => s.items.some(i => (machineById(i.mid) || {}).cardio) ? Math.max(a, s.date) : a, 0);
   const m = sessions().reduce((a, s) => s.items.some(i => { const x = machineById(i.mid); return x && mainArea(x, mVar(x, i.vid)) === k; }) ? Math.max(a, s.date) : a, 0);
-  return k === 'abs' ? Math.max(m, best(e => !['kraft', 'dehnen', 'dehnkraft', 'ausgleich'].includes(e.kind))) : m;
+  return k === 'abs' ? Math.max(m, best(e => !e.kind)) : m;
 }
 function stateText(k) {
-  if (k === 'finger') return t('fingerSub');
+  if (k === 'finger') { const l = lastOf(k); return l ? t('stLast', { d: agoText(l) }) : t('fingerSub'); }
   if (k === 'stretch') { const w = dWeek(dState()); return !w ? t('stretchSub') : w.upkeep ? t('dCardUpkeep') : t('dCardWeek', { n: w.n, of: DEHN_WEEKS }); }
   const st = k === 'cardio' ? { state: 'ready' } : Coach.areaState(coachCtx(), k), l = lastOf(k);
   if (st.state === 'part') return t('stPart'); if (st.state === 'spare') return t('stSpare');
@@ -75,7 +76,7 @@ Object.assign(IC, {
 const tabBar = on => `<nav class="tabbar">${TABS.map(([v, l, i]) => `<button class="${on === v ? 'on' : ''}" data-act="tab-go" data-v="${v}" ${on === v ? 'aria-current="page"' : ''}>${IC[i]}<span>${t(l)}</span></button>`).join('')}</nav>`;
 const rootTop = title => `<header class="topbar root"><h1>${title}</h1><button class="icon-btn" data-act="settings" aria-label="${t('settings')}">${IC.settings}</button></header>`;
 const histSeg = on => `<div class="seg small hist-seg"><button class="${on === 'k-stats' ? 'on' : ''}" data-act="tab-go" data-v="k-stats">${t('histStats')}</button><button class="${on === 'cal' ? 'on' : ''}" data-act="tab-go" data-v="cal">${t('histCal')}</button></div>`;
-function setRoot(v) { if (S.sheet) closeSheet(); S.stack = [v]; S.view = v; S.edit = false; render(); window.scrollTo({ top: 0 }); }
+function setRoot(v) { if (S.sheet) closeSheet(); S.stack = [v]; S.view = v; S.edit = false; render(); $('#app').scrollTo({ top: 0 }); }
 
 /* ---------- start page ---------- */
 function renderHub() {
@@ -172,10 +173,10 @@ Object.assign(ACT, {
   'hub-area': el => { const k = el.dataset.v; if (k === 'stretch') go('d-home'); else openArea(k); },
   'abs-mode': el => { S.av.mode = S.settings.absMode = el.dataset.v; saveSettings(); renderArea(); },
   'finger-open': () => { location.href = 'finger/index.html?v=' + (window.APP_VERSION || 1); },
-  'all-area': el => { const a = S.av, v = el.dataset.v, l = a.areas || []; a.areas = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; if (!a.areas.length) a.areas = null; refill(); const y = window.scrollY; renderArea(); window.scrollTo(0, y); },
+  'all-area': el => { const a = S.av, v = el.dataset.v, l = a.areas || []; a.areas = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; if (!a.areas.length) a.areas = null; refill(); const y = $('#app').scrollTop; renderArea(); $('#app').scrollTo(0, y); },
   'a-min': el => { S.kplan.minutes = Math.max(15, Math.min(120, S.kplan.minutes + 5 * +el.dataset.d)); saveKplan(); if (!S.av.fixed) refill(); renderArea(); },
   'c-min': el => { S.kplan.cmin = Math.max(5, Math.min(120, (S.kplan.cmin || 20) + 5 * +el.dataset.d)); saveKplan(); renderArea(); },
-  'c-pick': el => { S.av.pick = el.dataset.v; const y = window.scrollY; renderArea(); window.scrollTo(0, y); },
+  'c-pick': el => { S.av.pick = el.dataset.v; const y = $('#app').scrollTop; renderArea(); $('#app').scrollTo(0, y); },
   'c-start': () => { S.av.list = [{ mid: S.av.pick, vid: 'std' }]; ACT['k-start'](); },
   'goal-open': () => openSheet({ type: 'goal' }),
   'goal-set': el => { S.settings.goal = el.dataset.v; saveSettings(); if (S.view === 'area' && S.av && !S.av.fixed && !['abs-free', 'cardio', 'finger'].includes(S.av.key)) refill(); rerender(); },
@@ -190,11 +191,11 @@ Object.assign(ACT, {
     a.skipped.push(cur.mid); let c = find([...inList, ...a.skipped]);
     if (!c) { a.skipped = [cur.mid]; c = find(inList); }
     if (!c) { toast(t('kNoAlt')); return; }
-    a.list[i] = { mid: c.mid, vid: c.vid }; const y = window.scrollY; renderArea(); window.scrollTo(0, y);
+    a.list[i] = { mid: c.mid, vid: c.vid }; const y = $('#app').scrollTop; renderArea(); $('#app').scrollTo(0, y);
     toast(t('kSwapped', { a: mName(m), b: mName(machineById(c.mid)) }));
   },
-  'k-del': el => { S.av.list.splice(+el.dataset.i, 1); const y = window.scrollY; renderArea(); window.scrollTo(0, y); },
+  'k-del': el => { S.av.list.splice(+el.dataset.i, 1); const y = $('#app').scrollTop; renderArea(); $('#app').scrollTo(0, y); },
   'k-add': () => { S.kaddArea = S.av.areas && S.av.areas.length === 1 ? S.av.areas[0] : 'all'; openSheet({ type: 'kadd' }); },
-  'k-add-one': el => { S.av.list.push({ mid: el.dataset.mid, vid: el.dataset.vid }); const y = window.scrollY; renderArea(); window.scrollTo(0, y); renderSheet(false); toast(t('added', { n: mName(machineById(el.dataset.mid)) })); }
+  'k-add-one': el => { S.av.list.push({ mid: el.dataset.mid, vid: el.dataset.vid }); const y = $('#app').scrollTop; renderArea(); $('#app').scrollTo(0, y); renderSheet(false); toast(t('added', { n: mName(machineById(el.dataset.mid)) })); }
 });
 Object.assign(KVIEWS, { hub: renderHub, area: renderArea });
